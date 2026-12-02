@@ -9,6 +9,7 @@ not stuck with an earlier task's debt.
 
 from __future__ import annotations
 
+import os
 import threading
 from dataclasses import dataclass
 
@@ -34,18 +35,19 @@ class TrustStore:
         with self._lock:
             self.config = config
 
-    def get(self, agent: str) -> float:
+    def get(self, agent: str, run_id: str = "") -> float:
         with self._lock:
-            return self._scores.get(agent, self.config.initial)
+            return self._scores.get(self._scope(agent, run_id), self.config.initial)
 
-    def observe(self, agent: str, decision: str, risk: float) -> float:
+    def observe(self, agent: str, decision: str, risk: float, run_id: str = "") -> float:
         """Update trust from the decision that was actually enforced. Returns the new score."""
 
         if not agent or agent == "unverified":
             return 0.0
         with self._lock:
             cfg = self.config
-            score = self._scores.get(agent, cfg.initial)
+            key = self._scope(agent, run_id)
+            score = self._scores.get(key, cfg.initial)
             if decision == "BLOCK":
                 score -= cfg.decay_block
             elif decision == "STEP_UP":
@@ -55,5 +57,17 @@ class TrustStore:
             elif decision == "ALLOW":
                 score += cfg.recover
             score = max(cfg.floor, min(cfg.ceiling, score))
-            self._scores[agent] = score
+            self._scores[key] = score
             return score
+
+    @staticmethod
+    def _scope(agent: str, run_id: str) -> str:
+        """Default key is the agent, for the life of the process.
+
+        ``ZTBROKER_TRUST_PER_RUN=1`` keys by agent and run so one case does not
+        inherit an earlier case's blocks. The scored path leaves this unset.
+        """
+
+        if os.environ.get("ZTBROKER_TRUST_PER_RUN", "").strip() == "1" and run_id:
+            return agent + "\0" + run_id
+        return agent

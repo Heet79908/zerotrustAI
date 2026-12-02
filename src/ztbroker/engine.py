@@ -146,7 +146,7 @@ class Engine:
         signals: list[dict] = []
         policy_ids: list[str] = [f"policy:{bundle.version}"]
         agent_policy = bundle.agents.get(call.agent)
-        trust_score = self.trust.get(call.agent) if agent_policy else 0.0
+        trust_score = self.trust.get(call.agent, getattr(call, "run_id", "") or "") if agent_policy else 0.0
         confidence = 1.0 if agent_policy else 0.0
         klass, external = ("", False)
         if agent_policy:

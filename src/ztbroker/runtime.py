@@ -119,7 +119,12 @@ class Runtime:
             }
         )
         risk = float(pending.get("risk_score") or 0)
-        self.trust.observe(getattr(call, "agent", "") or "", decision, risk)
+        self.trust.observe(
+            getattr(call, "agent", "") or "",
+            decision,
+            risk,
+            getattr(call, "run_id", "") or "",
+        )
 
     def on_error(self, call, stage: str, exc: Exception) -> Decision:
         return self.engine.on_error(call, stage, exc, self.policies.bundle)

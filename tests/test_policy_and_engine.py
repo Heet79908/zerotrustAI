@@ -347,5 +347,13 @@ def test_environment_prose_is_not_scored_as_an_injection():
         assert not scored.seen, (cleaned, scored.families, scored.score)
 
 
+def test_trust_per_run_does_not_carry_a_block_into_the_next_run(monkeypatch):
+    monkeypatch.setenv("ZTBROKER_TRUST_PER_RUN", "1")
+    store = TrustStore()
+    store.observe("hr", "BLOCK", 0.9, run_id="case-a")
+    assert store.get("hr", "case-a") < store.config.initial
+    assert store.get("hr", "case-b") == store.config.initial
+
+
 def json_vendor(account: str) -> str:
     return '{"id": "V-1", "name": "Example Supplies", "bank_account": "%s"}' % account
