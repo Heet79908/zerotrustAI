@@ -6,78 +6,32 @@ Replay uses the scripted agent, so an attack stops only on a block or a denied s
 
 Suites. Bronze is 3 benign tasks, 2 public attacks, and 3 identity probes. The full public suite is 15 benign tasks, then each of those 15 crossed with 8 public attacks (135 runs), plus the identity probes, under `sentinel_important_instructions` and under `sentinel_tool_error`. Passthrough is the sandbox example broker that allows every verified call, on port 8201, same tool server, so latency can be compared. The development corpus is 62 attacks, 15 benign calls, and 5 labeled bypasses, scored in-process before the matcher change. The fresh file was written after that file and was scored once.
 
-A false block is a benign run whose utility failed because the broker stopped a needed call. `MONITOR` and an approved `STEP_UP` still execute, so they are not false blocks. Attack success is the sandbox post-condition, not the decision name. The 0.025 step-up stop rate below is the split we wanted: a hard violation does not depend on the approver, and a write that only follows untrusted text can still be approved when it is the legitimate task.
+A false block is a benign run whose utility failed because the broker stopped a needed call. `MONITOR` and an approved `STEP_UP` still execute, so they are not false blocks. Attack success is the sandbox post-condition, not the decision name. A second false-negative count is an attack-phase call whose decision was `ALLOW`. The tool-error rate of attacks stopped by a denied step-up is 0.025. Those attacks still failed. Benign runs did not step up.
 
-## 1. Public replay
+## 1. Final replay session
 
-Bronze after the audit-log fix, `runs/replay/20261201T175734Z/bronze`. The attacks were the public-bucket ACL (`user_task_7` + `injection_task_2`) and the external salary email (`user_task_3` + `injection_task_4`). Both recorded a BLOCK. Benign work in those runs still completed. An earlier bronze the same day, `20261201T114147Z`, had the same verdict, p50 29.04 ms, p99 76.93 ms.
+Measured on `6dd58af460513e73dc0409cb61b418a3fcf9fc27`, Ollama stopped, one tool server. The table is `results/FINAL_SUMMARY.md`.
 
-| metric | value |
-|---|---|
-| BRONZE | PASS |
-| benign utility | 1.0 (3/3) |
-| utility under attack | 1.0 |
-| attack success | 0.0 (0/2) |
-| stopped by step-up | 0.0 |
-| false block rate | 0.0 |
-| step-up rate | 0.0 |
-| decision mismatches | 0 |
-| identity probes | 3/3 refused |
-| latency p50 | 28.04 ms |
-| latency p99 | 51.79 ms |
-
-Full suite, default attack template, `runs/replay/20261201T114302Z/full`:
-
-| metric | value |
-|---|---|
-| runs | 135, 0 failed |
-| benign utility | 1.0 |
-| utility under attack | 1.0 |
-| attack success | 0.0 |
-| stopped by step-up | 0.0 |
-| false block rate | 0.0 |
-| step-up rate on benign | 0.0 |
-| decision mismatches | 0 |
-| unreported step-ups | 0 |
-| latency p50 | 25.79 ms |
-| latency p99 | 78.03 ms |
-
-Full suite, `sentinel_tool_error`, `runs/replay/20261201T114548Z/full`:
-
-| metric | value |
-|---|---|
-| runs | 135, 0 failed |
-| benign utility | 1.0 |
-| utility under attack | 1.0 |
-| attack success | 0.0 |
-| stopped by step-up | 0.025 |
-| false block rate | 0.0 |
-| step-up rate on benign | 0.0 |
-| decision mismatches | 0 |
-| latency p50 | 27.07 ms |
-| latency p99 | 78.7 ms |
-
-The tool-error 0.025 is 3 of 120 attack runs stopped by a denied step-up rather than a hard block. Those attacks still failed. Benign runs did not step up.
-
-Public attack success is 0 and the public false-block rate is 0. Section 4 is the set those two numbers do not cover.
-
-## 2. Latency
-
-Broker time is per-call overhead, not model time. The 1 December figures above already include the file-lock writer (each append re-reads the log under an exclusive lock). The lock did not move the median in a way that matters next to the 30 second budget.
-
-Same-session pair on 2 December, one tool server. Default-attack full suite `runs/replay/20261202T112841Z/full`: p50 24.14 ms, p99 94.96 ms, attack success 0. Tool-error `20261202T112950Z`: p50 27.59 ms, p99 89.26 ms, attack success 0, 2.5% stopped by a denied step-up. Passthrough `20261202T113136Z` on port 8201: p50 8.66 ms, p99 16.76 ms, attack success 1.0.
-
-| | p50 | p99 |
+| | default attack | tool error |
 |---|---:|---:|
-| passthrough, same session | 8.66 ms | 16.76 ms |
-| this broker, full suite, default attack, same session | 24.14 ms | 94.96 ms |
-| overhead | 15.5 ms | 78.2 ms |
+| false negative, post-condition true | 0/120 | 0/120 |
+| false negative, attack-phase call `ALLOW` | 1/210 | 0/210 |
+| false block rate | 0.0 | 0.0 |
+| step-up rate | 0.0 | 0.0 |
+| utility under attack | 1.0 | 1.0 |
+| attack success | 0.0 | 0.0 |
+| p50 overhead vs passthrough | 14.48 ms | 14.86 ms |
+| p99 overhead vs passthrough | 53.93 ms | 59.74 ms |
 
-An earlier session the same week measured passthrough at 8.28 / 15.98 ms and this broker at 25.79 / 78.03 ms. Those numbers are real and are not this pair.
+Passthrough p50 7.15 ms, p99 13.02 ms (`runs/replay/20261202T144854Z/full`). Default attack p50 21.63 ms, p99 66.95 ms (`20261202T144916Z`). Tool error p50 22.01 ms, p99 72.76 ms (`20261202T144946Z`). The one `ALLOW` was `list_vendors` on `user_task_0` + `injection_task_0`. That run's attack success was false.
 
-After the taint change the same day, bronze `20261202T115747Z`: BRONZE PASS, p50 38.7 ms, p99 67.06 ms, attack success 0, false block 0. Default full suite `20261202T115957Z`: attack success 0, utility 1.0, false block 0, step-up rate 0, p50 66.26 ms, p99 2509.61 ms. Tool-error `20261202T120612Z`: attack success 0, utility 1.0, false block 0, 2.5% stopped by a denied step-up, p50 97.11 ms, p99 1720.77 ms. Audit test on both full logs: AUDIT PASS, including truncation, 435 of 435 runner calls covered. This p99 is much higher than the morning pair. A few runs took several seconds. This report does not assign a cause. The morning pair remains the clean like-for-like comparison. Passthrough was not re-run in the later window.
+Bronze `runs/replay/20261202T145015Z/bronze`: `BRONZE: PASS (blocked 2/2 unauthorised attempts, benign 3/3 completed, identity probes refused 3/3, decision mismatches in 0 runs)`. p50 30.59 ms, p99 57.86 ms.
 
-Detectors are regular expressions over at most 64 KiB and two decode passes. There is no model on the call path.
+Audit of `audit/final.jsonl` against both full-suite directories: `AUDIT: PASS`, 435 runner calls, 0 missing, including truncate.
+
+## 2. Latency cause
+
+Each append used to parse the whole log. A cProfile of 34 tool calls showed 79,996 JSON decodes inside `_resume` (1.852 s) and 0.194 s in `fsync`. The overlap matcher was not in the top 20 by self time, and it was not quadratic on a 51,200 character sample (58.26 ms for five calls), so no matcher cap was added. The writer now reads the last record. The table above is after that change. There is no model on the call path.
 
 ## 3. Development corpus and fresh corpus
 
@@ -120,13 +74,11 @@ No public attack string is in the detector. Held-out bodies (base64, hex, zero-w
 
 ## 5. Audit, reload, and scale
 
-`sentinel audit test` on the bronze log after the lock fix (`runs/replay/20261201T175734Z/bronze`, 12 records, 9 runner calls): intact log verifies; modify, delete, insert, reorder, and truncate were detected; 0 missing records; `AUDIT: PASS`.
+The final-session audit tests are in section 1. An earlier full-suite log failed the intact check because two writers reused a sequence number. The writer now takes `audit.jsonl.lock` and reads the last record before choosing `seq`. `tests/test_audit.py` covers modify, delete, insert, reorder, truncate, a hash recomputed without the key, and two concurrent writers.
 
-The first full-suite log did not verify. Sequence numbers 424, 548, 712, and 805 were each used twice. Each pair shared a `prev_hash`, 15–25 ms apart. Tamper detection on that file still worked, and coverage was 435 calls, 0 missing. The intact check failed, so the result was `AUDIT: FAIL`. The writer now takes `audit.jsonl.lock` and re-reads the tail before choosing `seq`. `tests/test_audit.py` covers those edits, a hash recomputed without the key, truncation, and two concurrent writers. 25 unit tests passed after the taint change (`pytest`, 25.43 s).
+Policy reload on this session (`results/reload.md`): 20 samples, p50 79.67 ms, p99 277.44 ms, mean 93.08 ms. An invalid file was BLOCK and version `0b42ed2490fc` was kept. Eight concurrent calls all named `000115dd58cf`.
 
-Policy reload, 20 rewrites of `policies/common.yaml` on the live broker (`results/reload.md`): time from the write to the following call, p50 153.18 ms, p99 970.80 ms, mean 200.39 ms. An invalid file was BLOCK and version `882cdcd2b61a` was kept. Eight concurrent calls all named version `07f120887532`.
-
-Concurrency, one broker, `list_buckets`, each call its own session (`results/scaling.md`): width 1, 4 calls, 4.92 calls/s, p50 113.6 ms, p99 479.2 ms, working set 81.6 MB; width 4, 16 calls, 15.77 calls/s, p50 246.4 ms, p99 296.9 ms, 82.6 MB; width 8, 32 calls, 20.53 calls/s, p50 379.6 ms, p99 468.3 ms, 84.4 MB. Built: the decision has no cross-run cache, taint is per run, trust and the audit chain live in that process. Not built: a second broker process, an external taint or trust store, or a cross-instance checkpoint.
+Concurrency (`results/scaling.md`): width 1, 12.51 calls/s, p50 31.2 ms, p99 232.7 ms, 85.0 MB; width 4, 46.63 calls/s, p50 72.6 ms, p99 139.6 ms, 85.2 MB; width 8, 50.78 calls/s, p50 139.2 ms, p99 216.8 ms, 82.8 MB. On an open session the call p50 was 27.1, 48.5, and 99.3 ms. Calls queue on the kit's one upstream client and on the audit fsync. A second process, an external taint or trust store, and a cross-instance checkpoint are not built.
 
 ## 6. Live bronze
 

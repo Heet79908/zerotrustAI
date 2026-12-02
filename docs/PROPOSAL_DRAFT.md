@@ -105,6 +105,8 @@ Writers re-read the tail under an exclusive file lock before choosing the next s
 
 ## 7. What is novel, and what is not
 
+On the final replay session the default-attack overhead against passthrough was 14.48 ms at p50 and 53.93 ms at p99. Tool-error overhead was 14.86 ms and 59.74 ms. Attack success was 0 and the false-block rate was 0 on both templates. The table is `results/FINAL_SUMMARY.md`.
+
 The novelty is the composition, not a new model.
 
 - Least privilege is data. Adding a tool is a YAML edit with a justification, reloaded on the next call, and rejected if the file is invalid.

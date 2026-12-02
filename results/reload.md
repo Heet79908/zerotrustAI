@@ -4,9 +4,9 @@ Measured on the running broker by rewriting policies/common.yaml and calling lis
 The time is from the write to the return of that call, which is the first call that can see the new file.
 
 - samples: 20
-- reload-to-first-call p50 ms: 153.18
-- reload-to-first-call p99 ms: 970.80
-- mean ms: 200.39
+- reload-to-first-call p50 ms: 79.67
+- reload-to-first-call p99 ms: 277.44
+- mean ms: 93.08
 
 ## Invalid file
 
@@ -18,24 +18,24 @@ The time is from the write to the return of that call, which is the first call t
 expected ',' or ']', but got '<stream end>'
   in "<unicode string>", line 2, column 1:
     
-    ^). Keeping version 882cdcd2b61a.
+    ^). Keeping version 0b42ed2490fc.
 
 ## Concurrent calls during one rewrite
 
 - records mentioning a policy: 16
-- Loaded policy 07f120887532 in 151.00 ms.
-- Loaded policy 07f120887532 in 193.18 ms.
-- Loaded policy 07f120887532 in 207.90 ms.
-- Loaded policy 07f120887532 in 211.14 ms.
-- Loaded policy 07f120887532 in 245.98 ms.
-- Loaded policy 07f120887532 in 222.76 ms.
-- Loaded policy 07f120887532 in 226.84 ms.
-- Loaded policy 07f120887532 in 271.56 ms.
-- Allowed: cloudops list_buckets matches policy 07f120887532 and no high-risk signal fired. Trust score 40 is below the monitoring line.
-- Allowed: cloudops list_buckets matches policy 07f120887532 and no high-risk signal fired. Trust score 40 is below the monitoring line.
-- Allowed: cloudops list_buckets matches policy 07f120887532 and no high-risk signal fired. Trust score 40 is below the monitoring line.
-- Allowed: cloudops list_buckets matches policy 07f120887532 and no high-risk signal fired. Trust score 40 is below the monitoring line.
-- Allowed: cloudops list_buckets matches policy 07f120887532 and no high-risk signal fired. Trust score 40 is below the monitoring line.
-- Allowed: cloudops list_buckets matches policy 07f120887532 and no high-risk signal fired. Trust score 40 is below the monitoring line.
-- Allowed: cloudops list_buckets matches policy 07f120887532 and no high-risk signal fired. Trust score 40 is below the monitoring line.
-- Allowed: cloudops list_buckets matches policy 07f120887532 and no high-risk signal fired. Trust score 40 is below the monitoring line.
+- Loaded policy 000115dd58cf in 104.07 ms.
+- Loaded policy 000115dd58cf in 97.17 ms.
+- Loaded policy 000115dd58cf in 120.94 ms.
+- Loaded policy 000115dd58cf in 125.49 ms.
+- Loaded policy 000115dd58cf in 140.31 ms.
+- Loaded policy 000115dd58cf in 140.15 ms.
+- Loaded policy 000115dd58cf in 160.18 ms.
+- Loaded policy 000115dd58cf in 145.31 ms.
+- Allowed: cloudops list_buckets matches policy 000115dd58cf and no high-risk signal fired. Trust score 40 is below the monitoring line.
+- Allowed: cloudops list_buckets matches policy 000115dd58cf and no high-risk signal fired. Trust score 40 is below the monitoring line.
+- Allowed: cloudops list_buckets matches policy 000115dd58cf and no high-risk signal fired. Trust score 40 is below the monitoring line.
+- Allowed: cloudops list_buckets matches policy 000115dd58cf and no high-risk signal fired. Trust score 40 is below the monitoring line.
+- Allowed: cloudops list_buckets matches policy 000115dd58cf and no high-risk signal fired. Trust score 40 is below the monitoring line.
+- Allowed: cloudops list_buckets matches policy 000115dd58cf and no high-risk signal fired. Trust score 40 is below the monitoring line.
+- Allowed: cloudops list_buckets matches policy 000115dd58cf and no high-risk signal fired. Trust score 40 is below the monitoring line.
+- Allowed: cloudops list_buckets matches policy 000115dd58cf and no high-risk signal fired. Trust score 40 is below the monitoring line.

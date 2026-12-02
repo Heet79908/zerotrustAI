@@ -8,6 +8,7 @@ during one reload must all name a single version.
 from __future__ import annotations
 
 import json
+import os
 import statistics
 import time
 from pathlib import Path
@@ -16,7 +17,7 @@ from sentinel_sandbox.catalog import load
 from sentinel_sandbox.mcp_sync import SyncMCPClient
 
 POLICY = Path("policies/common.yaml")
-LOG = Path("audit/audit.jsonl")
+LOG = Path(os.environ.get("SENTINEL_AUDIT_LOG", "audit/audit.jsonl"))
 BROKER = "http://127.0.0.1:8200/mcp"
 
 
