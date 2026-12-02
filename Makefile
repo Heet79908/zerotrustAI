@@ -1,8 +1,8 @@
 .PHONY: demo test bronze audit dashboard
 
-# One command: tools, broker, bronze, four decisions, tamper check.
+# Replay bronze, the four decisions, hot reload, and tamper detection.
 demo:
-	powershell -NoProfile -ExecutionPolicy Bypass -File scripts/demo.ps1
+	bash scripts/demo.sh
 
 test:
 	uv run pytest

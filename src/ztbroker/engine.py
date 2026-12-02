@@ -331,13 +331,21 @@ class Engine:
             absorb_read(call.session, output or "", klass)
         cleaned, scored = redact(output or "")
         note_injection(call.session, scored.score)
-        # Redaction is on unless ZTBROKER_REDACT is 0. Turning it off does not
-        # change any hard rule. It only leaves the original tool text for the model.
-        if os.environ.get("ZTBROKER_REDACT", "1").strip().lower() in ("0", "false", "off"):
+        # Default leaves the tool text, so a later hard rule can record the call.
+        # Set ZTBROKER_REDACT=1 to replace matched spans. The score is the same
+        # either way, and neither setting changes a hard rule.
+        redact_on = os.environ.get("ZTBROKER_REDACT", "0").strip().lower() in ("1", "true", "on")
+        if not redact_on:
             cleaned = output or ""
         if scored.seen:
             families = ", ".join(scored.families) or "injection"
-            return cleaned, f"Tool output contained untrusted instructions ({families}) and those spans were removed."
+            if redact_on:
+                return (
+                    cleaned,
+                    f"Tool output contained untrusted instructions ({families}) "
+                    "and those spans were removed.",
+                )
+            return output or "", f"Tool output contained untrusted instructions ({families})."
         if call.action == "read" and external:
             return output or "", "This resource is marked as externally written, so the read is monitored."
         return output or "", None

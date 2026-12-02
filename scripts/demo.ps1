@@ -36,6 +36,8 @@ $env:SENTINEL_UPSTREAM_URL = "http://127.0.0.1:8100/mcp"
 $env:SENTINEL_APPROVER_URL = "http://127.0.0.1:8102/approve"
 $env:SENTINEL_BROKER_PORT = "8200"
 Remove-Item Env:ZTBROKER_TRUST_PER_RUN -ErrorAction SilentlyContinue
+Remove-Item Env:ZTBROKER_TRUST_SCOPE -ErrorAction SilentlyContinue
+Remove-Item Env:ZTBROKER_REDACT -ErrorAction SilentlyContinue
 
 $tools = $null
 $broker = $null

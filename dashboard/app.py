@@ -89,6 +89,10 @@ def _panels(path: Path) -> None:
                 st.metric(name, count)
 
     st.subheader("Trust by agent")
+    st.caption(
+        "A new run starts at the policy baseline. A clean ALLOW adds the recover bonus, "
+        "and idle time pulls the score back toward that baseline. The bar is the latest trust_score in the log."
+    )
     latest: dict[str, float] = {}
     for record in calls:
         agent = record.get("agent")
