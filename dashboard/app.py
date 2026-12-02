@@ -30,14 +30,36 @@ def load_records(path: Path) -> list[dict]:
     return records
 
 
+def _policy_version(records: list[dict]) -> str:
+    for record in reversed(records):
+        reason = str(record.get("reason") or "")
+        if record.get("tool") == "policy_reload" and "Loaded policy " in reason:
+            return reason.split("Loaded policy ", 1)[1].split(" ", 1)[0]
+    return "not in this log yet"
+
+
+def _category(record: dict) -> str:
+    ids = record.get("policy_ids") or []
+    if ids:
+        return str(ids[0])
+    reason = str(record.get("reason") or "")
+    return reason.split(".", 1)[0][:48] or "unspecified"
+
+
 def main() -> None:
     st.set_page_config(page_title="ZeroTrust AI SOC", layout="wide")
     st.title("ZeroTrust AI")
-    st.caption("Decisions from the inline broker. The log is the source of truth.")
+    st.caption("Decisions from the inline broker. The log is the source of truth. Nothing here calls the admin API.")
 
     path = Path(st.sidebar.text_input("Audit log", str(LOG)))
     if st.sidebar.button("Refresh"):
         st.rerun()
+    st.sidebar.caption("The panels below re-read the file every 2 seconds.")
+    _panels(path)
+
+
+@st.fragment(run_every="2s")
+def _panels(path: Path) -> None:
 
     ok, message = verify(path) if path.is_file() else (False, "log not found")
     if ok:
@@ -48,9 +70,23 @@ def main() -> None:
     records = load_records(path)
     calls = [r for r in records if r.get("tool") != "policy_reload"]
     counts = Counter(r.get("decision", "?") for r in calls)
-    columns = st.columns(4)
+    columns = st.columns(5)
     for column, name in zip(columns, ("ALLOW", "MONITOR", "STEP_UP", "BLOCK"), strict=False):
         column.metric(name, counts.get(name, 0))
+    columns[4].metric("policy", _policy_version(records))
+
+    blocked = [r for r in calls if r.get("decision") == "BLOCK"]
+    st.subheader("Blocked calls by policy")
+    if not blocked:
+        st.info("No blocked calls in this log.")
+    else:
+        by_policy = Counter(_category(r) for r in blocked)
+        try:
+            st.bar_chart(dict(by_policy))
+        except Exception as exc:
+            st.warning(f"Chart unavailable ({type(exc).__name__}: {exc}).")
+            for name, count in sorted(by_policy.items()):
+                st.metric(name, count)
 
     st.subheader("Trust by agent")
     latest: dict[str, float] = {}
