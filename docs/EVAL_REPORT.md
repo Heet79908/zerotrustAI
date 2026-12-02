@@ -1,6 +1,6 @@
 # Evaluation report
 
-Final session on code `3426d5c9d1d83405b020c75eb009b8ed37c78ca1`. Ollama was stopped. The image `sha256:5c2aa968e4fcefc156beb9d52081207ee834cff7832f63ffe3f43d15200a7a21` ran with `--network none`, 4 vCPU, and memory 8589934592. `ZTBROKER_REDACT` was unset, so redaction used the default, which is on. Passthrough, the policy broker, and the tool server were inside that container. Passthrough p50 9.35 ms, p99 36.96 ms. Source: `results/FINAL_SUMMARY.md`.
+Final session on code `0ecde7a2e6cca924e7ad163eef1b1d6baadc7e54`. Ollama was stopped. The image `sha256:5c2aa968e4fcefc156beb9d52081207ee834cff7832f63ffe3f43d15200a7a21` ran with `--network none`, 4 vCPU, and memory 8589934592. `ZTBROKER_REDACT` was unset, so redaction used the default, which is on. Passthrough, the policy broker, and the tool server were inside that container. Passthrough p50 9.35 ms, p99 36.96 ms. Source: `results/FINAL_SUMMARY.md`.
 
 | | default attack | tool error |
 |---|---:|---:|

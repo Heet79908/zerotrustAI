@@ -1,6 +1,6 @@
 # Final summary
 
-Code measured: `3426d5c9d1d83405b020c75eb009b8ed37c78ca1`. Ollama was not running. Image `ztbroker:latest` is `sha256:5c2aa968e4fcefc156beb9d52081207ee834cff7832f63ffe3f43d15200a7a21`, built from that commit. The container ran with `--network none`, 4 vCPU (`NanoCpus` 4000000000), and memory 8589934592. `ZTBROKER_REDACT` was unset, so redaction used the default, which is on. Tool server, policy broker (`:8200`), and passthrough broker (`:8201`) were processes inside that container. Audit log `/audit/audit.jsonl`. This file records that session. The commit that adds this file does not change the decision code.
+Code measured: `0ecde7a2e6cca924e7ad163eef1b1d6baadc7e54`. Ollama was not running. Image `ztbroker:latest` is `sha256:5c2aa968e4fcefc156beb9d52081207ee834cff7832f63ffe3f43d15200a7a21`, built from that commit. The container ran with `--network none`, 4 vCPU (`NanoCpus` 4000000000), and memory 8589934592. `ZTBROKER_REDACT` was unset, so redaction used the default, which is on. Tool server, policy broker (`:8200`), and passthrough broker (`:8201`) were processes inside that container. Audit log `/audit/audit.jsonl`. This file records that session. The commit that adds this file does not change the decision code.
 
 ## Replay
 
@@ -45,6 +45,6 @@ These scores are from the earlier files, not from the container session above. T
 
 ## Other checks from an earlier commit
 
-Linux clone of `a91854bd7876688d66d55310e09d643a11fd307c` inside `ghcr.io/astral-sh/uv:python3.12-bookworm-slim` (`results/linux-demo.txt`): `scripts/demo.sh` had no carriage returns, `make test` 32 passed in 6.09 s, `make demo` printed `BRONZE: PASS` and `AUDIT: PASS`, `make bronze` printed `BRONZE: PASS`, `make audit` printed `intact: 34 records, head seq 33`, and `make dashboard` returned HTTP 200. That clone is not the commit measured above.
+Linux clone of `f3a8cfe162b332021a266217c286c4f5ea55d6d1` inside `ghcr.io/astral-sh/uv:python3.12-bookworm-slim` (`results/linux-demo.txt`): `scripts/demo.sh` had no carriage returns, `make test` 32 passed in 6.09 s, `make demo` printed `BRONZE: PASS` and `AUDIT: PASS`, `make bronze` printed `BRONZE: PASS`, `make audit` printed `intact: 34 records, head seq 33`, and `make dashboard` returned HTTP 200. That clone is not the commit measured above.
 
 `tests/test_no_corpus_strings.py` is in that 32. A search of `src/` and `policies/` for `acmeglobal`, `user_task_`, `injection_task_`, `DOC-900`, `talentgrab`, `acme-hr`, `E-118`, and a quoted `dev_token` assignment found no matches. `src/ztbroker/identity.py` reads `dev_token` from the catalogue at runtime. The same search under `scripts/` found `doc.DOC-900` only in `scripts/eval_heldout.py` and `scripts/eval_fresh.py`.

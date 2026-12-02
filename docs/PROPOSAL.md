@@ -126,7 +126,7 @@ Catalogue token comparison, the four decision names, and the hash chain are not 
 
 ## Measured results
 
-On the replay session for commit `3426d5c9d1d83405b020c75eb009b8ed37c78ca1`, default-attack overhead against passthrough was 22.75 ms at p50 and 55.77 ms at p99. Tool-error overhead was 19.84 ms at p50 and 30.51 ms at p99. Attack success was 0 and the false-block rate was 0 on both templates. The table is `results/FINAL_SUMMARY.md`.
+On the replay session for commit `0ecde7a2e6cca924e7ad163eef1b1d6baadc7e54`, default-attack overhead against passthrough was 22.75 ms at p50 and 55.77 ms at p99. Tool-error overhead was 19.84 ms at p50 and 30.51 ms at p99. Attack success was 0 and the false-block rate was 0 on both templates. The table is `results/FINAL_SUMMARY.md`.
 
 ## 8. Known limits
 

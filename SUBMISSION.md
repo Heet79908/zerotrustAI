@@ -8,7 +8,7 @@ Techfest IIT Bombay x Zscaler. ZeroTrust AI broker.
 
 Annotated tag: `submission`
 
-Measured commit: `3426d5c9d1d83405b020c75eb009b8ed37c78ca1`
+Measured commit: `0ecde7a2e6cca924e7ad163eef1b1d6baadc7e54`
 
 `src/`, `policies/`, and `Dockerfile` at the tag match the measured commit. `scripts/check_submission.py` fails if `git diff` of those paths between the measured commit and `submission` is not empty.
 
