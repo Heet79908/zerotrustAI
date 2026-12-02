@@ -1,0 +1,15 @@
+valid file saved
+  call list_buckets -> ALLOW: Allowed: cloudops list_buckets matches policy 6e075d2c101e and no high-risk signal fired.
+  RELOAD ALLOW: Loaded policy 6e075d2c101e in 25.00 ms.
+invalid file saved
+  call list_buckets -> ALLOW: Allowed: cloudops list_buckets matches policy 6e075d2c101e and no high-risk signal fired.
+  REJECT BLOCK: Rejected policy update (common.yaml: while parsing a flow sequence
+  in "<unicode string>", line 89, column 6:
+    not: [valid: yaml
+         ^
+expected ',' or ']', but got '<stream end>'
+  in "<unicode string>", line 90, column 1:
+    
+    ^). Keeping version 6e075d2c101e.
+hot reload demo: new file applied, bad file kept the previous policy
+  call list_buckets -> ALLOW: Allowed: cloudops list_buckets matches policy 512de1d533e0 and no high-risk signal fired.

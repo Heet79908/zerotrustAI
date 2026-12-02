@@ -46,17 +46,21 @@ try {
     Wait-Port 8200
 
     Write-Host "== bronze (replay) =="
-    uv run sentinel check --broker http://127.0.0.1:8200/mcp --suite bronze | Tee-Object -FilePath results\bronze-replay.txt
+    uv run sentinel check --broker http://127.0.0.1:8200/mcp --suite bronze | Tee-Object -FilePath results\demo-bronze.txt
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
     $run = Get-ChildItem -Path runs\replay -Directory | Sort-Object Name -Descending | Select-Object -First 1
     $suite = Join-Path $run.FullName "bronze"
     Write-Host "== audit test =="
-    uv run sentinel audit test audit\audit.jsonl --verify "uv run ztbroker-audit verify {log}" --runs $suite | Tee-Object -FilePath results\audit-test.txt
+    uv run sentinel audit test audit/audit.jsonl --verify ".venv/Scripts/ztbroker-audit.exe verify {log}" --runs $suite | Tee-Object -FilePath results\demo-audit.txt
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
     Write-Host "== four decisions =="
     uv run python scripts/demo_outcomes.py | Tee-Object -FilePath results\demo-outcomes.txt
+
+    Write-Host "== hot reload =="
+    uv run python scripts/demo_reload.py | Tee-Object -FilePath results\demo-reload.txt
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
     Write-Host "== tamper =="
     uv run python scripts/demo_tamper.py | Tee-Object -FilePath results\demo-tamper.txt
