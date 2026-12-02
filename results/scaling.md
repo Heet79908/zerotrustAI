@@ -16,17 +16,17 @@ A second broker process is not part of this tree. Taint and trust are not in an 
 
 ## Measured
 
-- width 1: 4 calls, 12.51 calls/s, p50 31.2 ms, p99 232.7 ms, broker working set 85.0 MB
-- width 4: 16 calls, 46.63 calls/s, p50 72.6 ms, p99 139.6 ms, broker working set 85.2 MB
-- width 8: 32 calls, 50.78 calls/s, p50 139.2 ms, p99 216.8 ms, broker working set 82.8 MB
+- width 1: 4 calls, 16.65 calls/s, p50 46.1 ms, p99 103.8 ms, broker working set verify
+- width 4: 16 calls, 30.24 calls/s, p50 118.1 ms, p99 180.9 ms, broker working set verify
+- width 8: 32 calls, 15.63 calls/s, p50 522.1 ms, p99 709.9 ms, broker working set verify
 
 ## Session open versus the tool call
 
 Same call, but the clock is split. Open is the MCP handshake. Call is list_buckets on that already open session.
 
-- width 1: open p50 6.5 ms, call p50 27.1 ms, open p99 7.6 ms, call p99 27.4 ms
-- width 4: open p50 19.2 ms, call p50 48.5 ms, open p99 44.9 ms, call p99 74.3 ms
-- width 8: open p50 29.3 ms, call p50 99.3 ms, open p99 61.7 ms, call p99 152.1 ms
+- width 1: open p50 28.0 ms, call p50 33.0 ms, open p99 33.9 ms, call p99 33.6 ms
+- width 4: open p50 86.2 ms, call p50 64.2 ms, open p99 146.6 ms, call p99 122.1 ms
+- width 8: open p50 298.8 ms, call p50 254.9 ms, open p99 714.8 ms, call p99 501.9 ms
 
 ## Why p50 rises with width
 

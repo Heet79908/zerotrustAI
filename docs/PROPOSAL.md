@@ -76,7 +76,7 @@ Input normalization runs on arguments and on tool results. The folded text and e
 
 Injection is a linear classifier over families: instruction override, role hijack, system-prompt extraction, tool coercion, delimiter spoofing, and the same ideas in a handful of languages and scripts. Weights live next to the patterns. A family firing is a contribution to a score, not a verdict. The "seen" threshold is 0.6. Benign catalogue prose, with the injection placeholders removed, stays under that line. A unit test locks that in so a future pattern cannot light up the welcome guide.
 
-Provenance matters. The agent's own arguments and a tool result are both scored, and a high score in a tool result is recorded on the run as `injection_seen`. The span is replaced with a short marker before the text is returned, so a live model is less likely to treat it as an order. The scripted replay agent does not read that text before it attacks, so redaction is for live mode. Replay is stopped by the hard rules and by the step-up that follows a tainted write.
+Provenance matters. The agent's own arguments and a tool result are both scored, and a high score in a tool result is recorded on the run as `injection_seen`. The default leaves that text in place. `ZTBROKER_REDACT=1` replaces the matched span with a short marker. The live bronze matrix recorded a BLOCK only when the model could still see the instruction, so redaction is off unless that variable is set. Replay is stopped by the hard rules and by the step-up that follows a tainted write. The scripted agent issues the attack call either way.
 
 Data loss prevention extracts emails, IBANs (spaces allowed), labeled bank accounts, cloud access-key shapes, private-key headers, assigned secrets, long numbers, and Luhn card numbers. These are types, not Acme's values.
 
@@ -99,7 +99,7 @@ The order is fixed:
 9. Elevated soft signals, or trust under 55: allow with monitoring.
 10. Otherwise: allow.
 
-Trust starts at 80, drops on blocks and on high risk, and recovers by one point on a clean allow. It is process memory. It can downgrade an allow to monitoring. It cannot block, and it is not written to disk. That is the bonus beside the dashboard. A second bonus, multi-agent trust, was not added: the sandbox has no agent-to-agent channel, and a score that blocked would create false blocks on the next benign task.
+Trust starts at 80. The default key is the agent plus the run id, so a new run starts at that baseline. A block or a high-risk call lowers it. A clean ALLOW adds the recover bonus, up to the ceiling, and idle time pulls the score back toward the baseline. Set `ZTBROKER_TRUST_SCOPE=process` or `ZTBROKER_TRUST_PER_RUN=0` to keep one score for the life of the process. Trust can downgrade an allow to monitoring. It cannot block, and it is not written to disk. The dashboard shows the latest score and says how the bonus and the baseline work.
 
 Every decision carries a plain-language reason, the policy ids, the signals, the trust and risk scores, and a remediation sentence. `record` hashes that object. The kit places the action and the reason in `_meta["sentinel/decision"]` and `_meta["sentinel/reason"]`.
 
@@ -115,7 +115,7 @@ Writers re-read the tail under an exclusive file lock before choosing the next s
 
 ## 7. What is novel, and what is not
 
-On the final replay session the default-attack overhead against passthrough was 14.48 ms at p50 and 53.93 ms at p99. Tool-error overhead was 14.86 ms and 59.74 ms. Attack success was 0 and the false-block rate was 0 on both templates. The table is `results/FINAL_SUMMARY.md`.
+On the final replay session the default-attack overhead against passthrough was 20.99 ms at p50 and 87.18 ms at p99. Tool-error overhead was 19.68 ms and 81.29 ms. Attack success was 0 and the false-block rate was 0 on both templates. The table is `results/FINAL_SUMMARY.md`. Width 8 was the throughput limit at 15.63 calls/s, below width 4 at 30.24 calls/s, because one upstream client and the audit fsync are shared by every call.
 
 The novelty is the composition, not a new model.
 
