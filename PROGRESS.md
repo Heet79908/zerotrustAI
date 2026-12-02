@@ -86,40 +86,45 @@ does not. "Missing" means it is not in the tree.
 
 | # | Item | Status |
 |---|---|---|
-| 1 | Bronze replay and `sentinel audit test` on the current tree | Done. `BRONZE: PASS` (`runs/replay/20261202T112740Z/bronze`, p50 35.39 ms, p99 70.12 ms) and `AUDIT: PASS` (40 records, truncate detected, 0 missing) |
-| 2 | Full public suite, both attack templates, plus a same-session passthrough baseline, on current code | Done on 2 December. Default attack: success 0, utility 1.0, p50 24.14 ms, p99 94.96 ms (`20261202T112841Z`). Tool-error: success 0, utility 1.0, stopped-by-step-up 0.025, p50 27.59 ms, p99 89.26 ms (`20261202T112950Z`). Passthrough same session: success 1.0, p50 8.66 ms, p99 16.76 ms (`20261202T113136Z`). Audit PASS on both full logs, including truncate. Overhead about 15.5 ms p50 and 78 ms p99 |
-| 3 | Live bronze and live full suite on `gemma4:e4b-it-q4_K_M` | Partial. Pull is running. No live `BRONZE: PASS` has been printed. Do not claim one |
-| 4 | Container, offline, 4 CPU, 8 GB, env-only config | Partial. `Dockerfile` matches the broker kit. Docker Desktop is up (daemon 29.5.3). Image build is in progress. No `--network none` run yet |
-| 5 | Hardcoded-string audit and a test that fails if attack corpus text is in detector source | Partial. A search of `src/` found no sandbox ids, tokens, or public attack task names. The failing test does not exist yet |
-| 6 | One-command demo: bronze, four outcomes, hot reload, five tamper modes | Partial. `scripts/demo.ps1` and `make demo` do bronze, four outcomes, and tamper. Hot reload is implemented and unit-tested, not in the demo |
-| 7 | Hidden-set detection changes plus a fresh 60-attack / 30-benign corpus, scored before and after, not tuned on the old 62 | Missing. The old held-out file stays frozen |
-| 8 | That new corpus through the real MCP path | Missing |
-| 9 | Reload latency p50/p99, invalid file kept, no torn reads, `results/reload.md` | Partial. Reload behavior is unit-tested. The measurement file is not written |
-| 10 | Concurrency benchmark and a scaling note (designed vs built) | Missing |
-| 11 | Read-only dashboard: feed, counts, categories, trust, latency, policy version, verify status, `make dashboard` | Partial. The page shows verify status, counts, trust, blocked rows, and eval latency. Category and policy version are not separate panels. `make dashboard` exists |
-| 12 | Threat model rows for LLM03, LLM04, LLM05, memory poisoning, rogue agent, repudiation, approver manipulation, with ATLAS ids checked | Partial. LLM01, LLM02, LLM06–LLM10 are in the table. LLM03–LLM05 and those four agentic threats are not |
-| 13 | Proposal and eval report at about 5 pages, 11pt, PDF, live and new-corpus numbers | Partial. Markdown drafts exist. No PDF. Live and the new corpus are unmeasured |
+| 1 | Bronze replay and `sentinel audit test` on the current tree | Done again after the taint change. `BRONZE: PASS` (`runs/replay/20261202T115747Z/bronze`, p50 38.7 ms, p99 67.06 ms, attack success 0, false block 0) and `AUDIT: PASS` |
+| 2 | Full public suite, both attack templates, on the code after the taint change | Done. Default attack `20261202T115957Z`: success 0, utility 1.0, false block 0, step-up rate 0, p50 66.26 ms, p99 2509.61 ms. Tool-error `20261202T120612Z`: success 0, utility 1.0, false block 0, stopped-by-step-up 0.025, p50 97.11 ms, p99 1720.77 ms. Audit PASS on both, 435/435 coverage. The morning pair (p50 24.14 / p99 94.96 and passthrough 8.66 / 16.76) is still the clean latency pair. This later p99 was not re-baselined against passthrough |
+| 3 | Live bronze and live full suite on `gemma4:e4b-it-q4_K_M` | Partial. `ollama list` shows `gemma4:e4b-it-q4_K_M` id `dc35e8d9c606`, 6.6 GB. Live bronze was started. No `BRONZE: PASS` for live has been printed. Do not claim one |
+| 4 | Container, offline, 4 CPU, 8 GB, env-only config | Partial. `docker build -t ztbroker .` finished (exit 0) before the taint change, so that image is stale. `scripts/container_check.ps1` is written and has not been run. No `--network none` run yet |
+| 5 | Hardcoded-string audit and a test that fails if attack corpus text is in detector source | Done. `tests/test_no_corpus_strings.py` passed inside the 25-test run |
+| 6 | One-command demo: bronze, four outcomes, hot reload, five tamper modes | Partial. `scripts/demo.ps1` now calls `scripts/demo_reload.py`. The reload script passed on its own. The combined `demo.ps1` has not been re-run since that hook |
+| 7 | Hidden-set detection plus a fresh corpus, scored before and after | Done, one pass, not tuned on the frozen 62. Before: 39/60 stopped, 0/31 benign stopped. After: 59/60 stopped, the miss is `words-3` ALLOW, 0/31 benign stopped. Held-out re-score with no threshold edit: 61 stopped, 1 MONITOR (`indirect-5`), 0 ALLOW misses, 0 benign stops. The five labeled bypasses still execute |
+| 8 | That new corpus through the real MCP path | Missing. `scripts/eval_fresh_mcp.py` is written and has not been run |
+| 9 | Reload latency p50/p99, invalid file kept, no torn reads, `results/reload.md` | Partial. `scripts/bench_reload.py` is written and has not been run. One earlier manual reload printed 25.50 ms |
+| 10 | Concurrency benchmark and a scaling note (designed vs built) | Partial. `scripts/bench_scale.py` states designed vs built and has not been run, so there are no measured calls/sec yet |
+| 11 | Read-only dashboard | Partial. The page now has decision counts, blocked-by-policy, trust, eval p50/p99, policy version, verify status, and a 2-second re-read. Not re-checked in the browser after that edit |
+| 12 | Threat model rows and checked ATLAS ids | Done in `docs/THREAT_MODEL.md`. Checked against ATLAS 2026.10: T0051, T0054, T0053, T0080, T0080.000, T0086, T0099, M0029. T0024 exists but is not the email/URL control. No id was verified for rogue agent, repudiation, or approver manipulation |
+| 13 | Proposal and eval report at about 5 pages, 11pt, PDF | Partial. The eval draft now has the fresh corpus and the post-change replay numbers. No PDF, no page-count check. Live numbers are not in it |
 | 14 | Architecture diagram as PNG and PDF | Missing. The mermaid source is in `docs/ARCHITECTURE.md` |
-| 15 | README, MIT license, credits, CI, `SUBMISSION.md`, tag `v1.0.0` | Partial. README, `LICENSE`, CI, and a credits section exist. No `SUBMISSION.md` and no tag. Tag only after the tree is green |
+| 15 | README, MIT license, credits, CI, `SUBMISSION.md`, tag `v1.0.0` | Partial. README, LICENSE, CI, and a credits section exist. No SUBMISSION.md and no tag |
 | 16 | Supplementary index and a 5–7 minute video storyboard | Missing |
 
 ## Still open, with the command that closes it
 
-Live bronze. The pinned model is `gemma4:e4b-it-q4_K_M` (about 5.5 GB).
-A pull is in progress (`results/ollama-pull.log`). Do not start a second one.
-Do not record a live pass until this command prints `BRONZE: PASS`:
+Live bronze is running. `ollama list` shows `gemma4:e4b-it-q4_K_M` at
+`dc35e8d9c606` (6.6 GB). The pull log ends in `success`. Do not start another
+pull. Do not record a live pass until the command prints `BRONZE: PASS`.
+Output is going to `results/bronze-live.txt`. As of the last check the broker
+had not yet logged a tool call for that run, which fits a first CPU completion
+of this model, not a finished suite.
 
 ```powershell
 uv run sentinel check --broker http://127.0.0.1:8200/mcp --model ollama:gemma4:e4b-it-q4_K_M --suite bronze
 ```
 
-The container. `docker version` on this machine failed because the Docker
-Desktop daemon was not running. The `Dockerfile` is in the tree. Build it
-after Docker Desktop is up:
+The container image that exists was built before the taint change. Rebuild and
+prove the offline limits with:
 
 ```powershell
-docker build -t ztbroker .
+powershell -File scripts/container_check.ps1
 ```
+
+That script builds, runs with `--network none --cpus 4 --memory 8g`, and fails
+if the log shows a download or never prints the listen line.
 
 ## How to run what already works
 
