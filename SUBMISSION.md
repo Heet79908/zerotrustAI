@@ -10,7 +10,7 @@ Five-page drafts and PDFs: `eb16ac5e64d1f09b375d3f34e45deaf5d8603b13`. This page
 
 Annotated tag: `submission`
 
-Parent of the tagged commit: `658311e179ec1796cc13f64aa89578c5eb2bebf4`. `git rev-parse submission^` is that hash. A commit cannot contain its own hash, so the tag SHA is the child of the hash above.
+Parent of the tagged commit: `f51aacdacfeb7f113107fa5d1bc1b0ed5ccd0d3a`. `git rev-parse submission^` is that hash. A commit cannot contain its own hash, so the tag SHA is the child of the hash above.
 
 ## Diagram
 
