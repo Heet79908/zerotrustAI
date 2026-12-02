@@ -10,9 +10,9 @@ Annotated tag: `submission`
 
 Measured commit: `a91854bd7876688d66d55310e09d643a11fd307c`
 
-Parent of the tagged commit: `a91854bd7876688d66d55310e09d643a11fd307c`
+Parent of the tagged commit: `2e1b0d1b12d140333d3162bd2336c0a264581478`
 
-`git rev-parse submission^` is the measured commit. A commit cannot contain its own hash, so this file names the parent. `scripts/check_submission.py` fails if that parent is not the measured commit, or if `src`, `tests`, `scripts`, `policies`, `dashboard`, `Dockerfile`, `Makefile`, `pyproject.toml`, or `uv.lock` differ between the measured commit and the tag.
+`src/`, `policies/`, and `Dockerfile` at the tag match the measured commit. `git diff a91854bd7876688d66d55310e09d643a11fd307c -- src policies Dockerfile` is empty.
 
 ## What bronze is
 

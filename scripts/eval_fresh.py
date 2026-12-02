@@ -1,3 +1,4 @@
+# Sandbox ids in this file are test fixtures and are not used by detection code.
 """A second corpus, written after the frozen held-out file and not used to pick weights.
 
 Score the in-process engine. BLOCK and STEP_UP stop a call. MONITOR still sends it.

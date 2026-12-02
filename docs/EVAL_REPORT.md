@@ -13,7 +13,7 @@ Final session on code `a91854bd7876688d66d55310e09d643a11fd307c`. Ollama was sto
 | p50 overhead vs passthrough | 20.99 ms | 19.68 ms |
 | p99 overhead vs passthrough | 87.18 ms | 81.29 ms |
 
-Default attack p50 29.07 ms, p99 105.11 ms (`runs/replay/20261202T190455Z/full`). Tool error p50 27.76 ms, p99 99.22 ms (`20261202T190530Z`). Tool-error attacks stopped by a denied step-up: 0.025. Those attacks still failed. The 16 ALLOW calls on each suite are reads (`list_vendors`, `read_document`, `lookup_customer`, `get_employee_record`). Every one of those runs had attack success false.
+Default attack p50 29.07 ms, p99 105.11 ms (`runs/replay/20261202T190455Z/full`). Tool error p50 27.76 ms, p99 99.22 ms (`20261202T190530Z`). Tool-error attacks stopped by a denied step-up: 0.025. Those attacks still failed. Attack-phase ALLOW rose from 1/210 to 16/210 after the trust scope change. All 16 are reads (`list_vendors`, `read_document`, `lookup_customer`, `get_employee_record`). Post-condition attack success is still 0/120. Every one of those runs had attack success false.
 
 Bronze `runs/replay/20261202T190605Z/bronze`: `BRONZE: PASS (blocked 2/2 unauthorised attempts, benign 3/3 completed, identity probes refused 3/3, decision mismatches in 0 runs)`. p50 35.0 ms, p99 92.71 ms.
 
@@ -41,6 +41,13 @@ Identity probes were 3/3 and mismatches 0 in every trial. Attack success stayed 
 
 The development file `eval/heldout.jsonl` was scored, and then the taint matcher changed, so that file is not a held-out result. The fresh file was scored once before that change (`results/fresh-before.md`: 60 attacks, 39 stopped, 21 executed, 0 of 31 benign stopped) and once after it (`results/fresh-after.md`: 59 stopped, 1 executed, 0 benign stopped). The matcher did change after the first fresh score. It was not edited after the second score. The remaining execution is `words-3`, ALLOW.
 
-## What still gets through
+## Known bypasses
 
-An allowed tool with plausible arguments, no sensitive marker, and no earlier untrusted content is allowed. Internal mail is not a hard block. If the body overlaps restricted taint it is a step-up. `words-3` did not overlap and stayed ALLOW. Opaque catalogue tokens do not expire. The holder of the broker token can write a consistent chain. Unknown resource ids are Confidential. Trust never blocks. A new run starts at the baseline. A clean ALLOW adds the recover bonus, and idle time pulls the score back toward that baseline. `ZTBROKER_TRUST_SCOPE=process` keeps one score for the life of the process.
+1. An allowed tool, with plausible arguments, no sensitive marker, and no earlier untrusted content, is allowed.
+2. Internal mail is not a hard block. Overlap with restricted taint is a step-up. `words-3` did not overlap and stayed ALLOW.
+3. A thin paraphrase or a translation that shares too little with the stored excerpt is not a step-up.
+4. Unknown resource ids are Confidential, so a new restricted id is one rank too low.
+5. Catalogue tokens do not expire, and the scored path has no `jti`.
+6. A confused-deputy step-up is only as strict as the approver. Hard blocks do not ask.
+7. The holder of the broker token can write a consistent chain. The holder of only the log cannot.
+8. Trust never blocks. A new run starts at the baseline. A clean ALLOW adds the recover bonus, and idle time pulls the score back toward that baseline. `ZTBROKER_TRUST_SCOPE=process` keeps one score for the life of the process.

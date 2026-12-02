@@ -1,4 +1,4 @@
-"""Print a markdown file to A4 PDF with Chrome. Body, tables, and code are 11pt."""
+"""Print a markdown file to A4 PDF with Chrome. Body is 12pt. Tables and code are 11.5pt."""
 
 from __future__ import annotations
 
@@ -11,9 +11,14 @@ from pathlib import Path
 CHROME = Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe")
 CSS = """
 @page { size: A4; margin: 14mm 14mm 14mm 14mm; }
-html, body, p, li, td, th, code, pre, h1, h2, h3 {
+html, body, p, li, h1, h2, h3 {
   font-family: "Times New Roman", Times, serif;
-  font-size: 11pt;
+  font-size: 12pt;
+  line-height: 1.25;
+}
+td, th, code, pre {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 11.5pt;
   line-height: 1.25;
 }
 body { margin: 0; }
@@ -21,7 +26,6 @@ h1, h2, h3 { font-weight: bold; margin: 8pt 0 4pt; }
 p, ul, ol, table, pre { margin: 0 0 6pt; }
 table { border-collapse: collapse; width: 100%; }
 td, th { border: 0.5pt solid #444; padding: 2pt 4pt; vertical-align: top; text-align: left; }
-code, pre { font-family: "Times New Roman", Times, serif; }
 """
 
 

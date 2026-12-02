@@ -1,3 +1,4 @@
+# Sandbox ids in this file are test fixtures and are not used by detection code.
 """Score the development corpus against the decision engine.
 
 The file is eval/heldout.jsonl. The taint matcher was changed after this file was
