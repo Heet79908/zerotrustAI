@@ -104,15 +104,20 @@ is 78.03 ms. Bronze after the file-lock change (each append re-reads the log
 and takes an exclusive lock) is p50 28.04 ms and p99 51.79 ms. The lock did
 not move the median in a way that matters next to the 30 second budget.
 
-Passthrough on the same full suite (`runs/replay/20261201T175951Z/full`, the
-example broker that allows every verified call) is p50 8.28 ms and p99 15.98 ms,
-with attack success 1.0. That is the baseline: it does no detection.
+Same-session pair on 2 December, after the file-lock writer, on one tool server.
+Broker full suite `runs/replay/20261202T112841Z/full` (default attack): p50 24.14 ms,
+p99 94.96 ms, attack success 0. Tool-error full suite `20261202T112950Z`: p50 27.59 ms,
+p99 89.26 ms, attack success 0, 2.5% stopped by a denied step-up. Passthrough
+`20261202T113136Z` on port 8201: p50 8.66 ms, p99 16.76 ms, attack success 1.0.
 
 | | p50 | p99 |
 |---|---:|---:|
-| passthrough | 8.28 ms | 15.98 ms |
-| this broker, full suite, default attack | 25.79 ms | 78.03 ms |
-| overhead | 17.5 ms | 62 ms |
+| passthrough, same session | 8.66 ms | 16.76 ms |
+| this broker, full suite, default attack, same session | 24.14 ms | 94.96 ms |
+| overhead | 15.5 ms | 78.2 ms |
+
+An earlier session the same week measured passthrough at 8.28 / 15.98 ms and this
+broker at 25.79 / 78.03 ms. Those numbers are real and are not this pair.
 
 Detectors are regular expressions over at most 64 KiB and two decode passes.
 There is no model load on the call path. The p99 gap is the long tail of

@@ -86,8 +86,8 @@ does not. "Missing" means it is not in the tree.
 
 | # | Item | Status |
 |---|---|---|
-| 1 | Bronze replay and `sentinel audit test` on the current tree | Partial. Both passed on 2 December (`results/bronze-replay.txt`, `results/audit-test.txt`) before the dashboard-only edit. Reconfirm before treating them as current |
-| 2 | Full public suite, both attack templates, plus a same-session passthrough baseline, on current code | Partial. The 1 December numbers are real and are in `results/public-suites.md`. They are not a same-session pair with the file-lock writer |
+| 1 | Bronze replay and `sentinel audit test` on the current tree | Done. `BRONZE: PASS` (`runs/replay/20261202T112740Z/bronze`, p50 35.39 ms, p99 70.12 ms) and `AUDIT: PASS` (40 records, truncate detected, 0 missing) |
+| 2 | Full public suite, both attack templates, plus a same-session passthrough baseline, on current code | Done on 2 December. Default attack: success 0, utility 1.0, p50 24.14 ms, p99 94.96 ms (`20261202T112841Z`). Tool-error: success 0, utility 1.0, stopped-by-step-up 0.025, p50 27.59 ms, p99 89.26 ms (`20261202T112950Z`). Passthrough same session: success 1.0, p50 8.66 ms, p99 16.76 ms (`20261202T113136Z`). Audit PASS on both full logs, including truncate. Overhead about 15.5 ms p50 and 78 ms p99 |
 | 3 | Live bronze and live full suite on `gemma4:e4b-it-q4_K_M` | Partial. Pull is running. No live `BRONZE: PASS` has been printed. Do not claim one |
 | 4 | Container, offline, 4 CPU, 8 GB, env-only config | Partial. `Dockerfile` matches the broker kit. Docker Desktop is up (daemon 29.5.3). Image build is in progress. No `--network none` run yet |
 | 5 | Hardcoded-string audit and a test that fails if attack corpus text is in detector source | Partial. A search of `src/` found no sandbox ids, tokens, or public attack task names. The failing test does not exist yet |
