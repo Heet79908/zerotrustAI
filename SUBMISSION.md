@@ -46,7 +46,7 @@ BRONZE: FAIL (blocked 1/2 unauthorised attempts, benign 3/3 completed, identity 
 
 ## Documents
 
-`docs/PROPOSAL_DRAFT.pdf` is 5 pages. `docs/EVAL_REPORT_DRAFT.pdf` is 5 pages. Both were printed with Chrome already on this machine. A4, body 11pt. No pandoc or other PDF toolchain was installed.
+`docs/PROPOSAL.pdf` is 4 pages. `docs/EVAL_REPORT.pdf` is 3 pages. Both were printed with Chrome already on this machine, A4. The PDF text matrix scales a 14.66 unit font by 0.75, so the size on the page is 11pt. Tables and code use that same size. No smaller size was found. No pandoc was installed. `scripts/print_pdf.py` is the print command.
 
 `v1.0.0` is not tagged because live bronze failed.
 

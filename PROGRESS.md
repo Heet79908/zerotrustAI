@@ -53,7 +53,7 @@ Replay mode. No model. Saved under `results/`.
 The three monitored leaks are an internal mail that quotes a restricted number,
 an internal mail that quotes a restricted sentence, and one write after
 untrusted text that did not reach the step-up score. `MONITOR` still forwards
-the call. That gap is written down in `docs/EVAL_REPORT_DRAFT.md` and was not
+the call. That gap is written down in `docs/EVAL_REPORT.md` and was not
 "fixed" by copying those strings into a block list.
 
 ## Bugs found and fixed while running
@@ -79,7 +79,7 @@ the call. That gap is written down in `docs/EVAL_REPORT_DRAFT.md` and was not
 ## Inventory (2 December 2026)
 
 Checked against `docs/ARCHITECTURE.md`, `docs/THREAT_MODEL.md`,
-`docs/PROPOSAL_DRAFT.md`, `docs/EVAL_REPORT_DRAFT.md`, and the source.
+`docs/PROPOSAL.md`, `docs/EVAL_REPORT.md`, and the source.
 "Done" means the artifact exists and a command already printed the result.
 "Partial" means the code or a draft exists and the required rerun or document
 does not. "Missing" means it is not in the tree.

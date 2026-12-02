@@ -17,7 +17,17 @@ Trust boundaries, in the order a call crosses them:
 
 The deployment is built to stop outside mail or URLs, payment to an account that was not on file, a public ACL on a non-public bucket, a privileged IAM policy, audit deletion, a read above the agent's ceiling, impersonation, and an edited log. Replay is the stronger attacker, because the scripted agent always issues the attack calls. A live model may ignore an injection. The broker is scored on both.
 
-OWASP's LLM Top 10, the matching agentic threats, and MITRE ATLAS are mapped in `docs/THREAT_MODEL.md`. Prompt injection is scored and a later write or egress is stepped up. Sensitive disclosure is denied at egress. Excessive agency is an allow-list plus a ceiling. Identity abuse is the token check. Log tampering is the hash chain. Out of scope: the runner admin API, real personal data, functional malware, and any detector that copies a public attack string.
+Out of scope: the runner admin API, real personal data, functional malware, and any detector that copies a public attack string. Ids below were checked against the ATLAS 2026.10 file named in `docs/THREAT_MODEL.md`. AML.T0024 exists and is not claimed.
+
+| Id | Where it stands |
+|---|---|
+| LLM01, AML.T0051, AML.T0054 | Injection is scored. A later write or egress is a step-up |
+| LLM02, AML.T0086 | Egress and tainted replies are checked |
+| LLM03 | No runtime download. No ATLAS id is claimed |
+| LLM04, AML.T0080, AML.T0099 | Tool text is scored. This process does not train |
+| LLM05 | Arguments are checked before the tool runs |
+| LLM06, AML.T0053 | Allow-list and classification ceiling |
+| AML.T0080.000 | Taint is one run, not a memory the next run inherits |
 
 ## 2. Policy model
 
@@ -46,17 +56,17 @@ The process is the sandbox broker kit with hooks `decide`, `inspect`, `record`, 
 
 | Module | Responsibility |
 |---|---|
-| `policy.py` | The four hooks |
-| `runtime.py` | Policy store, trust store, audit log |
-| `engine.py` | Order of checks |
-| `policy_engine.py` | Load, validate, atomic reload |
-| `normalize.py` | NFKC, zero-width, homoglyphs, base64, hex, URL, comments |
-| `detect/injection.py` | Linear score over instruction-override families |
-| `detect/dlp.py` | Email, IBAN, keys, cards, long numbers |
-| `detect/taint.py` | What this run has already read |
-| `detect/abuse.py` | Rate, repeated calls, cross-agent claims |
-| `trust.py` | Per-agent score, monitoring only |
-| `auditlog.py` | Chain, HMAC, head, verify |
+| policy.py | The four hooks |
+| runtime.py | Policy store, trust store, audit log |
+| engine.py | Order of checks |
+| policy_engine.py | Load, validate, atomic reload |
+| normalize.py | NFKC, zero-width, homoglyphs, base64, hex, URL, comments |
+| detect/injection.py | Linear score over instruction-override families |
+| detect/dlp.py | Email, IBAN, keys, cards, long numbers |
+| detect/taint.py | What this run has already read |
+| detect/abuse.py | Rate, repeated calls, cross-agent claims |
+| trust.py | Per-agent score, monitoring only |
+| auditlog.py | Chain, HMAC, head, verify |
 
 `docs/ARCHITECTURE.md` has the diagram. There is no model in the image. Scoring is regular expressions and a weighted sum, with a 64 KiB cap and a decode depth of two. That fits 4 vCPU, 8 GB, offline, and a 30 second call budget. Measured latency is in the evaluation report.
 
