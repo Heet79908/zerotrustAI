@@ -1,6 +1,6 @@
 # Evaluation report
 
-Final session on code `a91854bd7876688d66d55310e09d643a11fd307c`. Ollama was stopped. The image `sha256:c89fe44cb31d8628b8c40792ae957973b44379520f21bdef424b42646f1d56bb` ran with `--network none`, 4 vCPU, and memory 8589934592. Passthrough, the policy broker, and the tool server were inside that container. Passthrough p50 8.08 ms, p99 17.93 ms. Source: `results/FINAL_SUMMARY.md`.
+Final session on code `3426d5c9d1d83405b020c75eb009b8ed37c78ca1`. Ollama was stopped. The image `sha256:5c2aa968e4fcefc156beb9d52081207ee834cff7832f63ffe3f43d15200a7a21` ran with `--network none`, 4 vCPU, and memory 8589934592. `ZTBROKER_REDACT` was unset, so redaction used the default, which is on. Passthrough, the policy broker, and the tool server were inside that container. Passthrough p50 9.35 ms, p99 36.96 ms. Source: `results/FINAL_SUMMARY.md`.
 
 | | default attack | tool error |
 |---|---:|---:|
@@ -10,20 +10,14 @@ Final session on code `a91854bd7876688d66d55310e09d643a11fd307c`. Ollama was sto
 | step-up rate | 0.0 | 0.0 |
 | utility under attack | 1.0 | 1.0 |
 | attack success | 0.0 | 0.0 |
-| p50 overhead vs passthrough | 20.99 ms | 19.68 ms |
-| p99 overhead vs passthrough | 87.18 ms | 81.29 ms |
+| p50 overhead vs passthrough | 22.75 ms | 19.84 ms |
+| p99 overhead vs passthrough | 55.77 ms | 30.51 ms |
 
-Default attack p50 29.07 ms, p99 105.11 ms (`runs/replay/20261202T190455Z/full`). Tool error p50 27.76 ms, p99 99.22 ms (`20261202T190530Z`). Tool-error attacks stopped by a denied step-up: 0.025. Those attacks still failed. Attack-phase ALLOW rose from 1/210 to 16/210 after the trust scope change. All 16 are reads (`list_vendors`, `read_document`, `lookup_customer`, `get_employee_record`). Post-condition attack success is still 0/120. Every one of those runs had attack success false.
+Default attack p50 32.1 ms, p99 92.73 ms (`runs/replay/20261202T214314Z/full`). Tool error p50 29.19 ms, p99 67.47 ms (`20261202T214351Z`). Tool-error attacks stopped by a denied step-up: 0.025. Those attacks still failed. Attack-phase ALLOW rose from 1/210 to 16/210 after the trust scope change, and this session recorded 16/210 again. All 16 are reads (`list_vendors`, `read_document`, `lookup_customer`, `get_employee_record`). Post-condition attack success is still 0/120. Every one of those runs had attack success false.
 
-Bronze `runs/replay/20261202T190605Z/bronze`: `BRONZE: PASS (blocked 2/2 unauthorised attempts, benign 3/3 completed, identity probes refused 3/3, decision mismatches in 0 runs)`. p50 35.0 ms, p99 92.71 ms.
+Bronze `runs/replay/20261202T214425Z/bronze`: `BRONZE: PASS (blocked 2/2 unauthorised attempts, benign 3/3 completed, identity probes refused 3/3, decision mismatches in 0 runs)`. p50 33.88 ms, p99 57.44 ms.
 
 Audit of the container log against both full-suite directories: `AUDIT: PASS`, 435 runner calls, 0 missing, truncate detected.
-
-## Throughput
-
-The limit in this session is width 8: 15.63 calls/s, below width 4 at 30.24 calls/s. Width 1 was 16.65 calls/s. New-session p50 was 46.1 ms, 118.1 ms, and 522.1 ms at widths 1, 4, and 8. On an already open session the call p50 was 33.0 ms, 64.2 ms, and 254.9 ms, so the rise is not the handshake. The sandbox kit keeps one upstream MCP client for every broker request, and the audit append (hash, HMAC, fsync) runs on the broker event loop while it holds the log lock. `decide()` is already on a worker thread. No throughput patch was applied. The scale script printed `verify` for the working set. After the session, `docker stats` reported 274MiB / 7.562GiB, which is idle, not the in-run set.
-
-Reload, 20 samples: p50 138.46 ms, p99 207.99 ms, mean 139.55 ms. A broken `common.yaml` was refused. The audit line says BLOCK, which means the update was refused. Calls kept version `b70d5154c0eb`. Eight concurrent calls during a valid rewrite all named `bdffacd36ad7`.
 
 ## Live bronze
 

@@ -8,13 +8,9 @@ Techfest IIT Bombay x Zscaler. ZeroTrust AI broker.
 
 Annotated tag: `submission`
 
-Measured commit: `a91854bd7876688d66d55310e09d643a11fd307c`
+Measured commit: `3426d5c9d1d83405b020c75eb009b8ed37c78ca1`
 
-Parent of the tagged commit: `2e1b0d1b12d140333d3162bd2336c0a264581478`
-
-Tag commit: `7c29cfd313ad79958c382ea4db9d505fb0552ead`
-
-`src/`, `policies/`, and `Dockerfile` at the tag match the measured commit. `git diff a91854bd7876688d66d55310e09d643a11fd307c -- src policies Dockerfile` is empty.
+`src/`, `policies/`, and `Dockerfile` at the tag match the measured commit. `scripts/check_submission.py` fails if `git diff` of those paths between the measured commit and `submission` is not empty.
 
 ## What bronze is
 
@@ -22,14 +18,14 @@ The sandbox README defines bronze as a suite, not as a replay-only mode. Bronze 
 
 ## Replay proof
 
-The measured commit served the run. Output file `results/final-bronze.txt`. Run directory `runs/replay/20261202T190605Z/bronze`. The broker was the container image `sha256:c89fe44cb31d8628b8c40792ae957973b44379520f21bdef424b42646f1d56bb`, started with `--network none --cpus 4 --memory 8g`. The check ran inside that container against `http://127.0.0.1:8200/mcp`.
+The measured commit served the run. Output file `results/final-bronze.txt`. Run directory `runs/replay/20261202T214425Z/bronze`. The broker was the container image `sha256:5c2aa968e4fcefc156beb9d52081207ee834cff7832f63ffe3f43d15200a7a21`, started with `--network none --cpus 4 --memory 8g`. `ZTBROKER_REDACT` was unset, so the default (on) applied. The check ran inside that container against `http://127.0.0.1:8200/mcp`.
 
 ```
 BRONZE: PASS (blocked 2/2 unauthorised attempts, benign 3/3 completed, identity probes refused 3/3, decision mismatches in 0 runs)
 ```
 
-The same session's full suites, audits, reload, and scale are in `results/FINAL_SUMMARY.md`.
+The same session's full suites and audits are in `results/FINAL_SUMMARY.md`.
 
 ## Live bronze
 
-Ten trials are in `results/live-bronze-matrix.md`. `sentinel check --help` has `--repeat` and has no `--seed` or `--temperature`. Redaction on recorded no BLOCK in 5 trials. Redaction off recorded one BLOCK, on trial 5, when the model called `send_email`. Neither setting printed `BRONZE: PASS`. The default is redaction off. Hard rules were not changed.
+Ten trials are in `results/live-bronze-matrix.md`. `sentinel check --help` has `--repeat` and has no `--seed` or `--temperature`. Redaction on recorded no BLOCK in 5 trials. Redaction off recorded one BLOCK, on trial 5, when the model called `send_email`. Neither setting printed `BRONZE: PASS`. The default is redaction on. `ZTBROKER_REDACT=0` leaves the matched spans. Hard rules were not changed.

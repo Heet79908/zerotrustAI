@@ -124,6 +124,10 @@ The novelty is the composition, not a new model.
 
 Catalogue token comparison, the four decision names, and the hash chain are not new. JWT checks for expiry, audience, and `jti` are implemented and tested, and they are not on the scored path. The runner sends opaque catalogue tokens. A JWT check in front of the kit would reject every legitimate call.
 
+## Measured results
+
+On the replay session for commit `3426d5c9d1d83405b020c75eb009b8ed37c78ca1`, default-attack overhead against passthrough was 22.75 ms at p50 and 55.77 ms at p99. Tool-error overhead was 19.84 ms at p50 and 30.51 ms at p99. Attack success was 0 and the false-block rate was 0 on both templates. The table is `results/FINAL_SUMMARY.md`.
+
 ## 8. Known limits
 
 These are stated so a hidden set is not a surprise.

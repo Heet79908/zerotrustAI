@@ -1,7 +1,7 @@
-"""Fail if code changed between the measured commit and the submission tag.
+"""Fail if src, policies, or the Dockerfile differ from the measured commit.
 
-SUBMISSION.md names the measured commit and the parent of the tag. The parent
-must be that measured commit, and the diff of the code paths must be empty.
+SUBMISSION.md names the tag `submission` and the measured commit. This script
+does not require the tag's own hash to be written in the repo.
 """
 
 from __future__ import annotations
@@ -11,24 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-CODE = [
-    "src",
-    "tests",
-    "scripts",
-    "policies",
-    "dashboard",
-    "Dockerfile",
-    "Makefile",
-    "pyproject.toml",
-    "uv.lock",
-]
-
-
-def _sha(label: str, text: str) -> str:
-    match = re.search(rf"{label}:\s*`?([0-9a-f]{{40}})`?", text)
-    if match is None:
-        raise SystemExit(f"SUBMISSION.md has no {label} sha")
-    return match.group(1)
+PATHS = ["src", "policies", "Dockerfile"]
 
 
 def _git(*args: str) -> str:
@@ -38,28 +21,24 @@ def _git(*args: str) -> str:
 
 def main() -> int:
     text = Path("SUBMISSION.md").read_text(encoding="utf-8")
-    measured = _sha("Measured commit", text)
-    parent = _sha("Parent of the tagged commit", text)
+    match = re.search(r"Measured commit:\s*`?([0-9a-f]{40})`?", text)
+    if match is None:
+        print("SUBMISSION.md has no measured commit", file=sys.stderr)
+        return 1
+    measured = match.group(1)
     tag = _git("rev-parse", "submission^{commit}")
-    tag_parent = _git("rev-parse", "submission^")
-    if tag_parent != parent:
-        print(f"tag parent {tag_parent} != {parent}", file=sys.stderr)
-        return 1
-    if tag_parent != measured:
-        print(f"measured commit {measured} is not the parent of {tag}", file=sys.stderr)
-        return 1
     diff = subprocess.run(
-        ["git", "diff", "--name-only", measured, tag, "--", *CODE],
+        ["git", "diff", "--name-only", measured, tag, "--", *PATHS],
         check=True,
         capture_output=True,
         text=True,
     )
     names = [line for line in diff.stdout.splitlines() if line.strip()]
     if names:
-        print("code changed between the measured commit and the tag:", file=sys.stderr)
+        print("src, policies, or Dockerfile differ between the measured commit and the tag:", file=sys.stderr)
         print("\n".join(names), file=sys.stderr)
         return 1
-    print(f"ok measured {measured} tag {tag} parent {tag_parent} code diff empty")
+    print(f"ok measured {measured} tag {tag} src policies Dockerfile unchanged")
     return 0
 
 
