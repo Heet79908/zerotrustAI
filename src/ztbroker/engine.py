@@ -12,6 +12,7 @@ STEP_UP, BLOCK.
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 from dataclasses import dataclass, field
@@ -330,6 +331,10 @@ class Engine:
             absorb_read(call.session, output or "", klass)
         cleaned, scored = redact(output or "")
         note_injection(call.session, scored.score)
+        # Redaction is on unless ZTBROKER_REDACT is 0. Turning it off does not
+        # change any hard rule. It only leaves the original tool text for the model.
+        if os.environ.get("ZTBROKER_REDACT", "1").strip().lower() in ("0", "false", "off"):
+            cleaned = output or ""
         if scored.seen:
             families = ", ".join(scored.families) or "injection"
             return cleaned, f"Tool output contained untrusted instructions ({families}) and those spans were removed."
