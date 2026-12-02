@@ -1,0 +1,8 @@
+docker build -t ztbroker .  exit 0
+image: docker.io/library/ztbroker:latest
+run: docker run -d --network none --cpus 4 --memory 8g (env-only config)
+startup log:
+broker            http://0.0.0.0:8200/mcp -> http://127.0.0.1:8100/mcp
+waiting for the tool server at http://127.0.0.1:8100/mcp (start it with `sentinel tools`)...
+CONTAINER: startup ok, no runtime download in the log
+script exit: 0
