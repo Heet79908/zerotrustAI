@@ -2,10 +2,9 @@
 
 Techfest IIT Bombay x Zscaler. ZeroTrust AI broker.
 
-`v1.0.0` is not tagged. Live bronze did not print `BRONZE: PASS`, and the tag was to wait for a green tree.
+`v1.0.0` is not tagged because live bronze failed. Live bronze did not print `BRONZE: PASS`.
 
-Evidence commit, before this file: `91cb525fcce3dc2c8465ff8b0d305925355157d7`.
-The commit that adds this file is the one `git log -1` shows after it is committed.
+Five-page drafts and PDFs: `eb16ac5e64d1f09b375d3f34e45deaf5d8603b13`. This page-count note is the following commit.
 
 ## Replay bronze and audit
 
@@ -43,7 +42,9 @@ BRONZE: FAIL (blocked 1/2 unauthorised attempts, benign 3/3 completed, identity 
 
 ## Documents
 
-`docs/PROPOSAL_DRAFT.pdf` and `docs/EVAL_REPORT_DRAFT.pdf` were printed with Chrome already on this machine. A4, body 11pt. Each PDF is 6 pages. The five-page target was not met. No pandoc or other PDF toolchain was installed.
+`docs/PROPOSAL_DRAFT.pdf` is 5 pages. `docs/EVAL_REPORT_DRAFT.pdf` is 5 pages. Both were printed with Chrome already on this machine. A4, body 11pt. No pandoc or other PDF toolchain was installed.
+
+`v1.0.0` is not tagged because live bronze failed.
 
 `docs/architecture.png` and `docs/architecture.pdf` were not produced. `mmdc` is not on PATH, and no local mermaid package is installed. Mermaid.js was not downloaded.
 
