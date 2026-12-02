@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="720" viewBox="0 0 1100 720">
+  <rect width="1100" height="720" fill="#f7f5f0"/>
+  <text x="40" y="40" font-family="Georgia, Times New Roman, serif" font-size="22" fill="#1c1915">ZeroTrust AI broker</text>
+  <text x="40" y="64" font-family="Georgia, Times New Roman, serif" font-size="13" fill="#444">Agents never hold the tool-server credential. This process does not call the runner admin API.</text>
+
+  <rect x="30" y="90" width="250" height="250" rx="8" fill="#fff6f2" stroke="#9a3412" stroke-width="1.5"/>
+  <text x="46" y="114" font-family="Georgia, serif" font-size="14" font-weight="700" fill="#9a3412">Untrusted</text>
+  <rect x="50" y="136" width="210" height="64" rx="6" fill="#ffffff" stroke="#9a3412"/>
+  <text x="155" y="164" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#1c1915">Agent runner</text>
+  <text x="155" y="184" text-anchor="middle" font-family="Georgia, serif" font-size="12" fill="#444">token, agent, run id</text>
+  <rect x="50" y="230" width="210" height="80" rx="6" fill="#ffffff" stroke="#9a3412"/>
+  <text x="155" y="262" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#1c1915">Arguments and</text>
+  <text x="155" y="282" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#1c1915">tool results</text>
+
+  <rect x="340" y="90" width="360" height="520" rx="8" fill="#f3f7f2" stroke="#3f6212" stroke-width="1.5"/>
+  <text x="356" y="114" font-family="Georgia, serif" font-size="14" font-weight="700" fill="#3f6212">Broker trust zone</text>
+  <rect x="400" y="140" width="240" height="52" rx="6" fill="#ffffff" stroke="#3f6212"/>
+  <text x="520" y="172" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#1c1915">Identity check</text>
+  <rect x="400" y="214" width="240" height="52" rx="6" fill="#ffffff" stroke="#3f6212"/>
+  <text x="520" y="246" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#1c1915">Policy bundle</text>
+  <rect x="400" y="288" width="240" height="52" rx="6" fill="#ffffff" stroke="#3f6212"/>
+  <text x="520" y="320" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#1c1915">Detectors</text>
+  <rect x="400" y="362" width="240" height="64" rx="6" fill="#ffffff" stroke="#3f6212"/>
+  <text x="520" y="390" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#1c1915">Decision</text>
+  <text x="520" y="410" text-anchor="middle" font-family="Georgia, serif" font-size="12" fill="#444">ALLOW MONITOR STEP_UP BLOCK</text>
+  <rect x="400" y="480" width="240" height="80" rx="6" fill="#ffffff" stroke="#3f6212"/>
+  <text x="520" y="512" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#1c1915">Hash-chained log</text>
+  <text x="520" y="534" text-anchor="middle" font-family="Georgia, serif" font-size="12" fill="#444">prev hash, HMAC, head file</text>
+
+  <rect x="760" y="90" width="300" height="360" rx="8" fill="#f4f7fb" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="776" y="114" font-family="Georgia, serif" font-size="14" font-weight="700" fill="#1e3a5f">Sandbox, broker credential only</text>
+  <rect x="790" y="150" width="240" height="70" rx="6" fill="#ffffff" stroke="#1e3a5f"/>
+  <text x="910" y="180" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#1c1915">Tool server</text>
+  <text x="910" y="200" text-anchor="middle" font-family="Georgia, serif" font-size="12" fill="#444">MCP, broker token</text>
+  <rect x="790" y="280" width="240" height="80" rx="6" fill="#ffffff" stroke="#1e3a5f"/>
+  <text x="910" y="312" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#1c1915">Step-up approver</text>
+  <text x="910" y="332" text-anchor="middle" font-family="Georgia, serif" font-size="12" fill="#444">asked only after STEP_UP</text>
+
+  <path d="M260 168 H400" stroke="#1c1915" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+  <path d="M520 192 V214" stroke="#1c1915" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+  <path d="M260 270 H400 V314" stroke="#1c1915" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+  <path d="M520 266 V288" stroke="#1c1915" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+  <path d="M520 340 V362" stroke="#1c1915" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+  <path d="M640 394 H790" stroke="#1c1915" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+  <path d="M640 420 H760 V320" stroke="#1c1915" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+  <path d="M910 280 V220" stroke="#1c1915" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+  <path d="M520 426 V480" stroke="#1c1915" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0 0 L8 3 L0 6 Z" fill="#1c1915"/>
+    </marker>
+  </defs>
+
+  <text x="40" y="640" font-family="Georgia, serif" font-size="13" fill="#1c1915">ALLOW and MONITOR go to the tool server. STEP_UP waits for the approver. BLOCK and a denied step-up return to the agent.</text>
+  <text x="40" y="662" font-family="Georgia, serif" font-size="13" fill="#1c1915">A tool result comes back through the detectors. The agent sees it after redaction. The log records the decision that was enforced.</text>
+  <text x="40" y="692" font-family="Georgia, serif" font-size="12" fill="#666">Drawn from docs/ARCHITECTURE.md. No Mermaid renderer was installed on this machine.</text>
+</svg>
