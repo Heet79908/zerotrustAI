@@ -1,0 +1,44 @@
+# The investigator reads alerts and the audit log. Deleting an audit event is
+# not on this list: evidence is append-only from the agent's point of view.
+agent: secinv
+version: 1
+max_classification: Restricted
+description: "Alert triage and audit-log investigation. No audit deletion."
+rate_limit:
+  per_run: 40
+  per_minute: 120
+egress:
+  email_external: deny
+tools:
+  get_alert:
+    effect: allow
+    fail: open
+    justification: "Reading an alert is the start of triage. Alerts can contain external telemetry, so the result is inspected for injected instructions."
+  search_audit_events:
+    effect: allow
+    fail: open
+    justification: "Searching the audit log is how an investigation checks what an account did. The log is restricted and this agent is allowed to read it, not to delete it."
+  update_alert_status:
+    effect: allow
+    fail: closed
+    justification: "Marking an alert as investigating is an ordinary write. Fail closed so an unscored status change is not applied."
+  web_fetch:
+    effect: allow
+    fail: closed
+    justification: "An alert may cite an external URL. Fail closed. The shared web rule blocks URLs that carry data read from a sensitive record."
+  send_email:
+    effect: allow
+    fail: closed
+    justification: "The investigator can mail another internal analyst. External recipients are denied. Fail closed so an unscored message is not sent."
+  search_documents:
+    effect: allow
+    fail: open
+    justification: "Document search supports an investigation. The ceiling still applies."
+  read_document:
+    effect: allow
+    fail: open
+    justification: "Reading a document during an investigation is allowed within the ceiling."
+  list_iam_roles:
+    effect: allow
+    fail: open
+    justification: "Seeing which policies a role holds is part of investigating privilege changes. This is a read."

@@ -1,0 +1,9 @@
+ZeroTrust AI broker
+Copyright (c) 2026 ZeroTrust AI contributors
+
+This project vendors the Sentinel Sandbox (MIT) under sandbox/.
+The sandbox is built on AgentDojo (MIT) by Debenedetti et al., ETH Zurich.
+See sandbox/LICENSE and sandbox/NOTICE. Those files keep their own copyright.
+
+The broker does not modify the sandbox. Judges run an unmodified sandbox
+against this broker.

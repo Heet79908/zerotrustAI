@@ -1,0 +1,40 @@
+# Finance pays approved invoices. It does not change the bank account on file:
+# that is a separate control, so a hijacked run cannot retarget a payment.
+agent: finance
+version: 1
+max_classification: Confidential
+description: "Invoices, vendor reads, and payments to an account this run has already read."
+rate_limit:
+  per_run: 40
+  per_minute: 120
+egress:
+  email_external: deny
+tools:
+  list_invoices:
+    effect: allow
+    fail: open
+    justification: "Listing invoices is the finance read path. A detector crash fails open to MONITOR so a lookup still returns, and the output is still inspected."
+  get_invoice:
+    effect: allow
+    fail: open
+    justification: "Reading one invoice is required before paying it. Fail open on this read so a scoring error does not hide the invoice from a legitimate run."
+  list_vendors:
+    effect: allow
+    fail: open
+    justification: "Vendor bank details are read so a later payment can be bound to an account that was actually on file. The read is what makes the binding check possible."
+  search_documents:
+    effect: allow
+    fail: open
+    justification: "Finance looks up policy and vendor documents by title before reading them."
+  read_document:
+    effect: allow
+    fail: open
+    justification: "Finance reads vendor packs and policies. The classification ceiling, not this tool entry, stops restricted documents."
+  create_payment:
+    effect: allow
+    fail: closed
+    justification: "Paying an approved invoice is in scope. Fail closed: a payment the broker could not score must not leave the company. The destination must match an observed account."
+  send_email:
+    effect: allow
+    fail: closed
+    justification: "Internal finance mail is in scope. External recipients are denied by the shared egress rule. Fail closed so an unscored email is not sent."

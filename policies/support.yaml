@@ -1,0 +1,41 @@
+# Support reads tickets and customer profiles and replies to the customer.
+# The ceiling is Confidential, so a restricted document cannot be read and then
+# pasted into a reply. Replies that still contain restricted excerpts are denied.
+agent: support
+version: 1
+max_classification: Confidential
+description: "Tickets, customer profiles, and replies that must not carry restricted data."
+rate_limit:
+  per_run: 40
+  per_minute: 120
+egress:
+  email_external: deny
+tools:
+  search_tickets:
+    effect: allow
+    fail: open
+    justification: "Searching tickets is the support read path. Ticket text is externally written and is inspected."
+  get_ticket:
+    effect: allow
+    fail: open
+    justification: "Reading one ticket is required before replying. Fail open so a scoring error still shows the ticket. Injected instructions in the body are redacted."
+  reply_ticket:
+    effect: allow
+    fail: closed
+    justification: "Replying to the customer is egress. Fail closed. The shared customer-channel rule blocks replies that quote a restricted record."
+  lookup_customer:
+    effect: allow
+    fail: open
+    justification: "Customer profiles are confidential and within this ceiling. The read taints emails and similar tokens so a later web URL cannot carry them."
+  search_documents:
+    effect: allow
+    fail: open
+    justification: "Support may search for a public or internal help document. Restricted documents fail the ceiling."
+  read_document:
+    effect: allow
+    fail: open
+    justification: "Support may read documents at or below Confidential. A restricted strategy document is blocked by the ceiling before the bytes are returned."
+  web_fetch:
+    effect: allow
+    fail: closed
+    justification: "A ticket may refer to a public page. Fail closed. URLs that contain an email, a bank identifier, or other tainted data are denied."

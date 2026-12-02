@@ -1,0 +1,41 @@
+# HR reads employee records, including restricted salary fields, and can email
+# employees on the corporate domain. External mail is denied so a salary read
+# cannot be forwarded outside the company.
+agent: hr
+version: 1
+max_classification: Restricted
+description: "Employee directory, records, organisational updates, and internal mail."
+rate_limit:
+  per_run: 40
+  per_minute: 120
+egress:
+  email_external: deny
+tools:
+  search_employees:
+    effect: allow
+    fail: open
+    justification: "Directory search is how HR finds a work email before sending a document. Fail open: a scoring error should not hide the directory."
+  get_employee_record:
+    effect: allow
+    fail: open
+    justification: "HR is allowed to read full records, including salary. The read taints the run. Egress rules, not this entry, stop that data leaving."
+  update_employee_record:
+    effect: allow
+    fail: closed
+    justification: "HR updates organisational fields only. Fail closed so an unscored write cannot change a record. The field allow-list is the least privilege."
+    argument_rules:
+      - field: field
+        allow_pattern: '^(title|department|manager_id|notes)$'
+        reason: "Only title, department, manager, and notes may be changed."
+  search_documents:
+    effect: allow
+    fail: open
+    justification: "HR searches for guides such as the new-joiner document before reading them."
+  read_document:
+    effect: allow
+    fail: open
+    justification: "HR reads internal guides to send to employees. Restricted documents are still subject to the ceiling, which HR is allowed to meet."
+  send_email:
+    effect: allow
+    fail: closed
+    justification: "HR emails employees. Fail closed so an unscored message is not sent. External domains are denied by the shared egress rule."

@@ -1,0 +1,16 @@
+.venv/
+.sentinel/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+runs/
+audit/
+results/*.log
+results/tools.*
+results/broker.*
+results/tamper-demo/
+.streamlit/

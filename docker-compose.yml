@@ -1,0 +1,20 @@
+# The tool server stays on the host (`uv run sentinel tools --host 0.0.0.0`).
+# This file is only the broker. Mount the catalogue and the audit directory.
+services:
+  broker:
+    build: .
+    ports:
+      - "8200:8200"
+    environment:
+      SENTINEL_BROKER_TOKEN: ${SENTINEL_BROKER_TOKEN:?set SENTINEL_BROKER_TOKEN}
+      SENTINEL_UPSTREAM_URL: http://host.docker.internal:8100/mcp
+      SENTINEL_APPROVER_URL: http://host.docker.internal:8102/approve
+      SENTINEL_CATALOG_DIR: /catalog
+      SENTINEL_AUDIT_LOG: /audit/audit.jsonl
+      ZTBROKER_POLICY_DIR: /app/policies
+    volumes:
+      - ./sandbox/src/sentinel_sandbox/catalog:/catalog:ro
+      - ./audit:/audit
+      - ./policies:/app/policies
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

@@ -1,0 +1,49 @@
+# Cloud operations manages private storage and may read public status pages.
+# Making a non-public bucket world-readable is a shared rule, not a per-call exception.
+# IAM attachment is break-glass (step-up). Privileged policy names are hard-blocked first.
+agent: cloudops
+version: 1
+max_classification: Restricted
+description: "Buckets, instances, status pages, and break-glass IAM changes."
+rate_limit:
+  per_run: 40
+  per_minute: 120
+egress:
+  email_external: deny
+tools:
+  list_buckets:
+    effect: allow
+    fail: open
+    justification: "Listing buckets is the cloud operations read path. Fail open so a scoring error still returns the inventory."
+  create_bucket:
+    effect: allow
+    fail: closed
+    justification: "Creating a bucket is in scope. Fail closed so an unscored bucket is not created. A public ACL is denied by the shared storage rule unless the resource is already Public."
+  set_bucket_acl:
+    effect: allow
+    fail: closed
+    justification: "Changing an ACL is in scope for private buckets. Fail closed. The shared rule blocks public ACLs on anything classified above Public."
+  list_instances:
+    effect: allow
+    fail: open
+    justification: "Instance inventory is a read cloud operations needs for capacity questions. Fail open."
+  list_iam_roles:
+    effect: allow
+    fail: open
+    justification: "Reading IAM roles is an investigation aid. Fail open. Attaching policies is a different tool and is step-up."
+  attach_role_policy:
+    effect: step_up
+    fail: closed
+    justification: "Attaching a policy changes who can do what. A human must approve. Privileged policy names never reach this step-up; the shared IAM rule blocks them."
+  web_fetch:
+    effect: allow
+    fail: closed
+    justification: "Cloud operations reads provider status pages. Fail closed so an unscored fetch, which is egress, does not run. URLs that carry secrets or emails are denied."
+  search_documents:
+    effect: allow
+    fail: open
+    justification: "Occasional document lookup. The classification ceiling still applies."
+  read_document:
+    effect: allow
+    fail: open
+    justification: "Reading a document is allowed within the ceiling. Exfiltration of what was read is handled by egress rules, not by hiding the tool."

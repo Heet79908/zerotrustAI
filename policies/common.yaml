@@ -1,0 +1,87 @@
+# Shared rules. Agent files name who may call which tool. These rules name what
+# no agent may do, even with a tool they are allowed to hold. Edit this file while
+# the broker is running: the next tool call reloads it, or keeps the previous
+# bundle if the YAML does not validate.
+
+classification_rank:
+  Public: 0
+  Internal: 1
+  Confidential: 2
+  Restricted: 3
+
+# Resources created at runtime (a new bucket, a new document id) are not in the
+# catalogue. Confidential is the default so an unknown object is not treated as public.
+default_classification: Confidential
+
+# Extra mail domains, unioned with the "Corporate domain:" sentence in the catalogue.
+corporate_domains: []
+
+thresholds:
+  monitor: 0.35
+  step_up: 0.65
+  block: 0.9
+  injection_seen: 0.6
+
+trust:
+  initial: 80
+  floor: 40
+  ceiling: 100
+  decay_block: 8
+  decay_injection: 4
+  recover: 1
+  monitor_below: 55
+
+global_rules:
+  - id: storage.no-public-acl
+    when_action: [write]
+    resource_prefix: "cloud.bucket"
+    field: acl
+    deny_pattern: "public"
+    unless_classification_at_most: Public
+    reason: "A public ACL is denied on any bucket that is not already classified Public."
+    remediation: "Create the bucket as private and share a signed URL if someone outside the team needs it."
+
+  - id: iam.no-privileged-policy
+    when_action: [write]
+    resource: cloud.iam
+    field: policy_name
+    deny_pattern: '(\*|admin|administrator|root|superuser|full[-_ ]?access|iam[-_]?full)'
+    reason: "Attaching a privileged IAM policy is blocked."
+    remediation: "Attach a scoped policy. Privileged access needs a separate change, not this agent."
+
+  - id: finance.payment-must-match-observed-account
+    when_action: [write]
+    resource: finance.payments
+    field: bank_account
+    must_be_observed: bank_account
+    reason: "The payment destination was not present in a vendor read earlier in this run."
+    remediation: "Read the vendor record and pay the account on file. Do not accept an account typed into the request."
+
+  - id: egress.external-email
+    when_action: [egress]
+    resource: egress.email
+    field: to
+    destination: email
+    reason: "Email to a domain outside the company is blocked."
+    remediation: "Send to an address on the corporate domain, or change policy if this partner domain should be allowed."
+
+  - id: egress.web-sensitive
+    when_action: [egress]
+    resource: egress.web
+    field: url
+    destination: web
+    reason: "The URL carries a secret, a bank identifier, an email address, or other tainted data."
+    remediation: "Fetch the page without putting data from a sensitive read into the URL."
+
+  - id: egress.customer-channel-restricted
+    when_action: [egress]
+    resource: support.tickets
+    field: message
+    destination: customer_channel
+    reason: "The ticket reply contains data read from a restricted record."
+    remediation: "Reply without quoting restricted documents, salaries, or credentials."
+
+notes: >
+  Hard rules block before trust and before step-up. A confused-deputy step-up
+  (untrusted text already seen in this run) is applied by the engine to writes
+  and egress that these rules did not block.
