@@ -167,6 +167,7 @@ Fail closed on writes and egress. Reads whose policy says `fail: open` become
 | `policies/` | Least privilege for the five agents |
 | `dashboard/app.py` | SOC view of the audit log |
 | `docs/` | Threat model, architecture, proposal, evaluation |
+| `PROGRESS.md` | What is built, what passed, and what is still open |
 | `DISCOVERY.md` | Contract notes from the sandbox, including choices |
 | `sandbox/` | Unmodified Sentinel Sandbox v1.1 |
 

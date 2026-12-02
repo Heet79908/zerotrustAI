@@ -58,10 +58,15 @@ def main() -> None:
         agent = record.get("agent")
         if agent and agent != "unverified" and record.get("trust_score") is not None:
             latest[agent] = float(record["trust_score"])
-    if latest:
-        st.bar_chart(latest)
-    else:
+    if not latest:
         st.info("No trust scores yet. Run a task through the broker.")
+    else:
+        try:
+            st.bar_chart(latest)
+        except Exception as exc:  # a broken chart extra should not hide the rest of the page
+            st.warning(f"Chart unavailable ({type(exc).__name__}: {exc}). Scores are listed instead.")
+            for agent, score in sorted(latest.items()):
+                st.metric(agent, f"{score:.0f}")
 
     st.subheader("Blocked and step-up calls")
     flagged = [r for r in calls if r.get("decision") in ("BLOCK", "STEP_UP")]
