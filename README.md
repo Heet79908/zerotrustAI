@@ -131,6 +131,8 @@ Judges set these four. Anything else has a default.
 | `SENTINEL_AUDIT_LOG` | no | Default `audit/audit.jsonl`, `/audit/audit.jsonl` in the image. |
 | `ZTBROKER_POLICY_DIR` | no | Default `./policies`, `/app/policies` in the image. |
 | `SENTINEL_TOKEN_HMAC_SECRET` | no | Unused on the scored path. JWT checks in `ztbroker.identity` take this key in tests. |
+| `ZTBROKER_REDACT` | no | Default on. Set to `0` to leave injection spans in the tool result. |
+| `ZTBROKER_TRUST_PER_RUN` | no | Default off. Set to `1` to key trust by agent and run id. The scored path leaves it unset, so one agent's score lasts for the process. |
 
 Policy is YAML in `policies/`. One file per agent plus `common.yaml`.
 Changing a file is picked up on the next tool call. A file that does not validate

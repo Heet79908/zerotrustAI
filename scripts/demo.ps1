@@ -30,6 +30,13 @@ function Wait-Port([int]$Port, [int]$Seconds = 90) {
     throw "port $Port did not open"
 }
 
+# Pin the scored path. A leftover env from another shell must not point this demo at a different log.
+$env:SENTINEL_AUDIT_LOG = "audit/audit.jsonl"
+$env:SENTINEL_UPSTREAM_URL = "http://127.0.0.1:8100/mcp"
+$env:SENTINEL_APPROVER_URL = "http://127.0.0.1:8102/approve"
+$env:SENTINEL_BROKER_PORT = "8200"
+Remove-Item Env:ZTBROKER_TRUST_PER_RUN -ErrorAction SilentlyContinue
+
 $tools = $null
 $broker = $null
 try {
