@@ -62,6 +62,39 @@ def stamp(record: dict, *, seq: int, prev_hash: str, key: bytes, ts: str | None 
     return body
 
 
+def _tail_record(path: Path) -> dict | None:
+    """Last complete audit record, read from the end of the file."""
+
+    if not path.is_file():
+        return None
+    with path.open("rb") as handle:
+        handle.seek(0, os.SEEK_END)
+        size = handle.tell()
+        if size == 0:
+            return None
+        window = 8_192
+        while True:
+            take = min(size, window)
+            handle.seek(size - take)
+            blob = handle.read(take)
+            lines = blob.splitlines()
+            # A window that starts mid-file begins on a partial line.
+            if take < size and lines:
+                lines = lines[1:]
+            for raw in reversed(lines):
+                if not raw.strip():
+                    continue
+                try:
+                    record = json.loads(raw.decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    continue
+                if isinstance(record, dict) and "seq" in record and "hash" in record:
+                    return record
+            if take == size:
+                return None
+            window = min(size, window * 4)
+
+
 def _acquire_file_lock(path: Path) -> int:
     """Exclusive lock shared by every writer of this log, including a second object in-process.
 
@@ -113,17 +146,15 @@ class AuditLog:
         self._seq, self._prev = self._resume()
 
     def _resume(self) -> tuple[int, str]:
-        if not self.path.is_file():
-            return 0, GENESIS
-        last: dict | None = None
-        for line in self.path.read_text(encoding="utf-8").splitlines():
-            if not line.strip():
-                continue
-            try:
-                last = json.loads(line)
-            except json.JSONDecodeError:
-                break
-        if not last or "seq" not in last or "hash" not in last:
+        """Next sequence from the last record only.
+
+        Reading every line made each append slower as the log grew (the full
+        suite re-parsed the whole file once per call). The file lock is held
+        by ``append``, so the tail is the latest committed record.
+        """
+
+        last = _tail_record(self.path)
+        if last is None:
             return 0, GENESIS
         return int(last["seq"]) + 1, str(last["hash"])
 

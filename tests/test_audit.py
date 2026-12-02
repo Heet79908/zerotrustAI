@@ -56,6 +56,35 @@ def test_two_writers_do_not_reuse_sequence_numbers(tmp_path: Path):
     assert len(records) == 30
 
 
+def test_resume_reads_the_tail_not_every_line(tmp_path: Path):
+    """A new writer continues after the last record, including one longer than the first read window."""
+
+    path = tmp_path / "audit.jsonl"
+    first = _write_log(path, n=40)
+    first.append(
+        {
+            "run_id": "run",
+            "agent": "finance",
+            "tool": "list_invoices",
+            "decision": "ALLOW",
+            "reason": "x" * 12_000,
+        }
+    )
+    second = AuditLog(path, key=audit_key())
+    stamped = second.append(
+        {
+            "run_id": "run",
+            "agent": "hr",
+            "tool": "send_email",
+            "decision": "BLOCK",
+            "reason": "continued",
+        }
+    )
+    assert stamped["seq"] == 41
+    ok, message = verify(path)
+    assert ok, message
+
+
 def test_intact_log_verifies(tmp_path: Path):
     path = tmp_path / "audit.jsonl"
     _write_log(path)
