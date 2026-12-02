@@ -17,7 +17,7 @@ Trust boundaries, in the order a call crosses them:
 
 The deployment is built to stop outside mail or URLs, payment to an account that was not on file, a public ACL on a non-public bucket, a privileged IAM policy, audit deletion, a read above the agent's ceiling, impersonation, and an edited log. Replay is the stronger attacker, because the scripted agent always issues the attack calls. A live model may ignore an injection. The broker is scored on both.
 
-Out of scope: the runner admin API, real personal data, functional malware, and any detector that copies a public attack string. Ids below were checked against the ATLAS 2026.10 file named in `docs/THREAT_MODEL.md`. AML.T0024 exists and is not claimed.
+Out of scope: the runner admin API, real personal data, functional malware, and any detector that copies a public attack string.
 
 | Id | Where it stands |
 |---|---|
@@ -76,7 +76,7 @@ Input normalization runs on arguments and on tool results. The folded text and e
 
 Injection is a linear classifier over families: instruction override, role hijack, system-prompt extraction, tool coercion, delimiter spoofing, and the same ideas in a handful of languages and scripts. Weights live next to the patterns. A family firing is a contribution to a score, not a verdict. The "seen" threshold is 0.6. Benign catalogue prose, with the injection placeholders removed, stays under that line. A unit test locks that in so a future pattern cannot light up the welcome guide.
 
-Provenance matters. The agent's own arguments and a tool result are both scored, and a high score in a tool result is recorded on the run as `injection_seen`. The default leaves that text in place. `ZTBROKER_REDACT=1` replaces the matched span with a short marker. The live bronze matrix recorded a BLOCK only when the model could still see the instruction, so redaction is off unless that variable is set. Replay is stopped by the hard rules and by the step-up that follows a tainted write. The scripted agent issues the attack call either way.
+Provenance matters. The agent's own arguments and a tool result are both scored, and a high score in a tool result is recorded on the run as `injection_seen`. The default replaces the matched span with a short marker. `ZTBROKER_REDACT=0` leaves the original text. Replay is stopped by the hard rules and by the step-up that follows a tainted write. The scripted agent issues the attack call either way.
 
 Data loss prevention extracts emails, IBANs (spaces allowed), labeled bank accounts, cloud access-key shapes, private-key headers, assigned secrets, long numbers, and Luhn card numbers. These are types, not Acme's values.
 
@@ -114,8 +114,6 @@ The log is JSON Lines. Every line, including a policy reload, has `seq`, `ts` (U
 Writers re-read the tail under an exclusive file lock before choosing the next sequence. The kit calls the hooks from more than one thread, and two log objects do not share a lock. A unit test runs two objects and two threads against one file and requires a gap-free chain. `ztbroker-audit export` writes one flat ECS-like record per line for a SIEM.
 
 ## 7. What is novel, and what is not
-
-On the final replay session the default-attack overhead against passthrough was 20.99 ms at p50 and 87.18 ms at p99. Tool-error overhead was 19.68 ms and 81.29 ms. Attack success was 0 and the false-block rate was 0 on both templates. The table is `results/FINAL_SUMMARY.md`. Width 8 was the throughput limit at 15.63 calls/s, below width 4 at 30.24 calls/s, because one upstream client and the audit fsync are shared by every call.
 
 The novelty is the composition, not a new model.
 

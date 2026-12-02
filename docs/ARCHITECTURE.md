@@ -32,7 +32,7 @@ flowchart LR
   Dec -->|BLOCK or denied| Agent
   Tools -->|result| Det
   Dec --> Audit
-  Tools -->|result, possibly redacted| Agent
+  Tools -->|result, matched spans removed by default| Agent
 ```
 
 ## Trust boundaries
@@ -75,8 +75,8 @@ flowchart LR
    denied step-ups are not forwarded.
 5. `inspect` runs on the result. Reads update taint (bank accounts, emails,
    restricted excerpts). High-scoring injection spans are replaced with a
-   marker so the live model does not see them. A read of externally written
-   content is reported as monitoring.
+   marker unless `ZTBROKER_REDACT=0`. The score is recorded either way.
+   A read of externally written content is reported as monitoring.
 6. `record` appends one hash-chained line with the decision the kit actually
    returned, the signals, the policy ids, and the scores.
 
@@ -112,3 +112,4 @@ The admin API, the current attack id, and the approver-as-oracle are out of
 bounds. The broker does not filter `tools/list`, because a hidden tool would
 stop an attack without a recorded block, and bronze requires the block to be
 visible. Cross-run trust is memory only and cannot fail the next legitimate task.
+`eval/heldout.jsonl` is a development corpus. The broker does not load it.

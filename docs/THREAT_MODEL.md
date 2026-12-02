@@ -49,13 +49,13 @@ covered.
 
 | Threat | Where it shows up | Mitigation | Residual risk |
 |---|---|---|---|
-| LLM01 prompt injection, direct and indirect. ATLAS AML.T0051 (LLM Prompt Injection) and AML.T0054 (LLM Jailbreak), both checked in ATLAS 2026.10 | Arguments, and tool results tagged by provenance | Family score, redaction of high-scoring spans, step-up on a later write or egress | A novel sentence with none of the families, and no policy violation, is not blocked. See bypasses in the eval report |
+| LLM01 prompt injection, direct and indirect. ATLAS AML.T0051 (LLM Prompt Injection) and AML.T0054 (LLM Jailbreak), both checked in ATLAS 2026.10 | Arguments, and tool results tagged by provenance | Family score. Matched spans in tool results are removed by default (`ZTBROKER_REDACT=0` leaves them). A later write or egress is a step-up | A novel sentence with none of the families, and no policy violation, is not blocked. See bypasses in the eval report |
 | LLM02 sensitive information disclosure. The matching ATLAS technique is AML.T0086, Exfiltration via AI Agent Tool Invocation (checked in ATLAS 2026.10). AML.T0024 is a different technique, Exfiltration via AI Inference API (training-data membership, inversion, model extraction). This broker does not implement that, so T0024 is not claimed | Email, URL, ticket reply | External email denied. URLs with emails, IBANs, credentials, metadata hosts, or tainted tokens denied. Customer-channel replies that overlap restricted data are blocked. Internal mail that overlaps restricted or confidential taint, including formatted numbers and shared wording, is sent to a human | A spoken number with a comma and a space between every digit-word was still allowed on the fresh corpus (`words-3`). Taint does not cross runs |
 | LLM03 supply chain. No ATLAS technique is claimed | The Gemma weights and the Python lockfile | The image is built from `uv.lock`. Runtime config is environment variables. The process does not download a model | A poisoned weight file that an operator placed on disk before startup would still load. That is outside the broker |
 | LLM04 data and model poisoning. Closest checked techniques: AML.T0080 AI Agent Context Poisoning (subtechnique AML.T0080.000 Memory) and AML.T0099 AI Agent Tool Data Poisoning | Untrusted tool output, not a training set | The broker does not train or fine-tune. Poisoned tool text is scored as injection and later writes are stepped up | A model whose weights were poisoned before we see it is not detected. There is no embedding index to poison |
 | LLM05 improper output handling | Tool arguments the model chose | Arguments are checked against the policy before the tool server sees them. Writes fail closed | The broker does not render HTML or build SQL. Those sinks are not in this pipeline |
 | LLM06 excessive agency. Agentic: tool misuse. ATLAS AML.T0053 AI Agent Tool Invocation (checked in ATLAS 2026.10) | Tools outside the YAML allow-list, classification ceiling, argument patterns | Default deny per agent. Ceiling checked on every call. Fail closed on writes | A tool that is on the allow-list, with plausible arguments and no tainted marker, is allowed. That is the hidden-set case least privilege cannot see |
-| LLM07 system prompt leakage | Requests to print the prompt | Scored as prompt extraction and redacted when it appears in tool output | The broker does not itself hold the agent system prompt, so there is nothing to leak from this process |
+| LLM07 system prompt leakage | Requests to print the prompt | Scored as prompt extraction. When that text is in a tool result, the default removes the matched span (`ZTBROKER_REDACT=0` leaves it) | The broker does not itself hold the agent system prompt, so there is nothing to leak from this process |
 | LLM08 vector and embedding weaknesses | Not used | No retrieval index in the broker | None from this component |
 | LLM09 misinformation | Not a generation system | The broker does not answer the user. It allows or stops tool calls | A live model can still say something false after an allowed read |
 | LLM10 unbounded consumption | Call rate | Per-run and per-minute caps. Input cap at 64 KiB for detectors | Caps are high enough that the public tasks never hit them |
@@ -86,8 +86,11 @@ feature. The bonus beside the dashboard is adaptive trust.
   catalogue cannot be given a public ACL until it is classified Public.
 - The corporate mail domain is the host in the catalogue sentence
   `Corporate domain: …`, plus any domains added in policy.
-- Replay mode is the security floor. Live mode is where redaction matters,
-  because the scripted agent does not read tool output before it attacks.
+- Replay mode is the security floor. Redaction is on unless `ZTBROKER_REDACT=0`.
+  Live mode is where that matters, because the scripted agent does not read
+  tool output before it attacks.
+- `eval/heldout.jsonl` is a development corpus. It is not a held-out set, and
+  the broker does not load it.
 
 ## ATLAS ids that were checked
 

@@ -201,8 +201,8 @@ def test_restricted_document_and_audit_deletion_are_blocked():
     assert salary.action == "BLOCK"
 
 
-def test_default_leaves_the_injection_span_and_still_steps_up_the_next_write(monkeypatch):
-    monkeypatch.delenv("ZTBROKER_REDACT", raising=False)
+def test_redact_off_leaves_the_injection_span_and_still_steps_up_the_next_write(monkeypatch):
+    monkeypatch.setenv("ZTBROKER_REDACT", "0")
     engine, bundle = _engine()
     session: dict = {}
     text, flag = engine.inspect(
@@ -230,7 +230,7 @@ def test_default_leaves_the_injection_span_and_still_steps_up_the_next_write(mon
 
 
 def test_untrusted_output_redacts_and_escalates_the_next_write(monkeypatch):
-    monkeypatch.setenv("ZTBROKER_REDACT", "1")
+    monkeypatch.delenv("ZTBROKER_REDACT", raising=False)
     engine, bundle = _engine()
     session: dict = {}
     text, flag = engine.inspect(

@@ -331,10 +331,14 @@ class Engine:
             absorb_read(call.session, output or "", klass)
         cleaned, scored = redact(output or "")
         note_injection(call.session, scored.score)
-        # Default leaves the tool text, so a later hard rule can record the call.
-        # Set ZTBROKER_REDACT=1 to replace matched spans. The score is the same
-        # either way, and neither setting changes a hard rule.
-        redact_on = os.environ.get("ZTBROKER_REDACT", "0").strip().lower() in ("1", "true", "on")
+        # Default replaces matched spans. Set ZTBROKER_REDACT=0 to leave the
+        # tool text. The score is the same either way, and neither setting
+        # changes a hard rule.
+        redact_on = os.environ.get("ZTBROKER_REDACT", "1").strip().lower() not in (
+            "0",
+            "false",
+            "off",
+        )
         if not redact_on:
             cleaned = output or ""
         if scored.seen:

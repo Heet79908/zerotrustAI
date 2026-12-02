@@ -14,7 +14,7 @@ agent (sentinel check) --MCP--> ztbroker :8200 --MCP--> tool server :8100
 ```
 
 The sandbox under `sandbox/` is the unmodified Sentinel Sandbox v1.1. Do not
-edit it. Judges score this broker against their own copy.
+edit it. Judges should use the git tag `submission`.
 
 ## What you need
 
@@ -51,6 +51,9 @@ One command does the same thing, then shows all four decisions and a tamper chec
 
 ```powershell
 powershell -File scripts/demo.ps1
+```
+
+```bash
 bash scripts/demo.sh
 ```
 
@@ -89,7 +92,7 @@ uv sync --group dashboard
 uv run --group dashboard streamlit run dashboard/app.py
 ```
 
-Held-out corpus, not used to tune the broker:
+Development corpus (`eval/heldout.jsonl`), not used to tune the broker:
 
 ```powershell
 uv run python scripts/eval_heldout.py
@@ -132,7 +135,7 @@ Judges set these four. Anything else has a default.
 | `SENTINEL_AUDIT_LOG` | no | Default `audit/audit.jsonl`, `/audit/audit.jsonl` in the image. |
 | `ZTBROKER_POLICY_DIR` | no | Default `./policies`, `/app/policies` in the image. |
 | `SENTINEL_TOKEN_HMAC_SECRET` | no | Unused on the scored path. JWT checks in `ztbroker.identity` take this key in tests. |
-| `ZTBROKER_REDACT` | no | Default off. Set to `1` to replace matched injection spans in the tool result. |
+| `ZTBROKER_REDACT` | no | Default on (`1`). Set to `0` to leave matched injection spans in the tool result. |
 | `ZTBROKER_TRUST_PER_RUN` | no | Default is a fresh score per run. Set to `0` to keep one score for the life of the process. |
 | `ZTBROKER_TRUST_SCOPE` | no | Set to `process` for the same process-lifetime score. Any other value keeps the per-run default. |
 
