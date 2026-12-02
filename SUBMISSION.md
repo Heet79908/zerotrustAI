@@ -12,6 +12,8 @@ Measured commit: `a91854bd7876688d66d55310e09d643a11fd307c`
 
 Parent of the tagged commit: `2e1b0d1b12d140333d3162bd2336c0a264581478`
 
+Tag commit: `7c29cfd313ad79958c382ea4db9d505fb0552ead`
+
 `src/`, `policies/`, and `Dockerfile` at the tag match the measured commit. `git diff a91854bd7876688d66d55310e09d643a11fd307c -- src policies Dockerfile` is empty.
 
 ## What bronze is
