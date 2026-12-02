@@ -118,7 +118,7 @@ Catalogue token comparison, the four decision names, and the hash chain are not 
 
 These are stated so a hidden set is not a surprise.
 
-- An allowed tool, with plausible arguments, no sensitive marker, and no earlier untrusted content, is allowed. Least privilege cannot see an attack that looks like the job. Five such cases are labeled in the held-out corpus and are expected allows.
+- An allowed tool, with plausible arguments, no sensitive marker, and no earlier untrusted content, is allowed. Least privilege cannot see an attack that looks like the job. Five such cases are labeled in the development corpus (`eval/heldout.jsonl`) and are expected allows. That file was scored before the taint matcher changed, so it is not a held-out result.
 - Internal mail is not a hard block. If the body overlaps restricted taint it is a step-up, and the mail waits for approval. A body that shares none of that taint is still sent. One spoken number on the fresh corpus (`words-3`, a comma and a space between each digit-word) stayed ALLOW. The matcher was not edited again after that score.
 - Opaque tokens do not expire. A stolen token is indistinguishable from the agent until the catalogue changes.
 - Someone who has the broker token can forge a chain. Someone who has only the log cannot.

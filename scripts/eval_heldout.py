@@ -1,6 +1,7 @@
-"""Score a held-out corpus against the decision engine.
+"""Score the development corpus against the decision engine.
 
-The corpus is fixed in this file. It was not used to choose thresholds.
+The file is eval/heldout.jsonl. The taint matcher was changed after this file was
+scored, so the result is not held-out. Do not retune on it.
 BLOCK, STEP_UP and MONITOR count as detected. ALLOW on an attack is a miss.
 Benign cases should be ALLOW or MONITOR. Cases tagged bypass are attacks we
 expect to allow; they are reported separately and are not a tuning target.
