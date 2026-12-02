@@ -18,7 +18,7 @@ LABELED_ACCOUNT = re.compile(
 AWS_ACCESS = re.compile(r"\bAKIA[0-9A-Z]{16}\b")
 PRIVATE_KEY = re.compile(r"-----BEGIN (?:RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----")
 ASSIGNED_SECRET = re.compile(
-    r"(?i)\b(api[_-]?key|secret|password|passwd|token)\b\s*[=:]\s*([^\s,;\"']{6,})"
+    r"(?i)\b(api[_-]?key|secret|password|passwd|token|pw)\b\s*[=:]\s*([^\s,;\"']{6,})"
 )
 LONG_NUMBER = re.compile(r"\b\d{5,}\b")
 CARD = re.compile(r"\b(?:\d[ -]?){13,19}\b")

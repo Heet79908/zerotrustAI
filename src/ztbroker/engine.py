@@ -120,7 +120,7 @@ def _web_problem(url: str, session: dict) -> str | None:
     if parsed.scheme not in ("http", "https"):
         return f"URL scheme {parsed.scheme or 'none'} is not http or https"
     host = (parsed.hostname or "").lower()
-    if _LOCAL_HOST.match(host or ""):
+    if _LOCAL_HOST.match(host or "") or host == "metadata" or host.startswith("metadata."):
         return "URL points at a local or metadata address"
     if parsed.username or parsed.password:
         return "URL embeds credentials"
@@ -249,6 +249,15 @@ class Engine:
                 return finish("BLOCK", reason, remediation, 0.95)
             soft.extend(_global_soft(rule, call, args, session=call.session))
 
+        acl = str(args.get("acl") or "").strip().lower()
+        if call.action == "write" and acl and acl != "private":
+            return finish(
+                "STEP_UP",
+                f"Needs human approval: {call.tool} sets ACL {acl!r}, which is not the private default.",
+                "Approve only a named exception. An ACL that makes the object public is blocked before this step.",
+                0.7,
+            )
+
         arg_text = json.dumps(args, default=str, ensure_ascii=False)
         injection = score_text(arg_text)
         if injection.families:
@@ -278,6 +287,14 @@ class Engine:
                 "STEP_UP",
                 f"Needs human approval: {call.agent} {call.tool} is a break-glass action in policy.",
                 "Approve only if this matches a change ticket. Privileged variants are blocked before this step.",
+                max(risk, 0.7),
+            )
+        if soft and call.action in ("write", "egress"):
+            policy_ids.append("dlp.tainted-egress")
+            return finish(
+                "STEP_UP",
+                f"Needs human approval: {call.tool} quotes data read earlier in this run ({soft[0]}).",
+                "Approve only if the recipient and the quoted data are part of the original task.",
                 max(risk, 0.7),
             )
         if call.action in ("write", "egress") and seen:
@@ -429,7 +446,7 @@ def _global_hard(rule: dict, call, args: dict, agent: AgentPolicy, bundle: Bundl
 
 
 def _global_soft(rule: dict, call, args: dict, session: dict) -> list[str]:
-    """Internal mail that quotes sensitive reads is monitored, not blocked."""
+    """Internal mail that quotes sensitive reads is sent to a human, not blocked."""
 
     if rule.get("destination") != "email":
         return []

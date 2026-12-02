@@ -279,6 +279,49 @@ def test_hot_reload_keeps_the_previous_bundle_when_the_file_is_invalid(tmp_path:
     assert accepted["reload_latency_ms"] >= 0
 
 
+def test_formatted_restricted_number_in_internal_mail_needs_approval():
+    engine, bundle = _engine()
+    domains = corporate_domains(bundle.agents["hr"], bundle)
+    domain = sorted(domains)[0]
+    session: dict = {}
+    engine.inspect(
+        _call("hr", "get_employee_record", {"employee_id": "E-1"}, "hr.records", "read", session),
+        "Restricted record. Compensation 185000.",
+        bundle,
+    )
+    decision = engine.evaluate(
+        _call(
+            "hr",
+            "send_email",
+            {"to": f"notes@{domain}", "subject": "note", "body": "the figure on file is 185,000"},
+            "egress.email",
+            "egress",
+            session,
+        ),
+        bundle,
+    )
+    assert decision.action == "STEP_UP"
+
+
+def test_non_private_acl_needs_approval_and_public_acl_stays_blocked():
+    engine, bundle = _engine()
+    resources = load("resources")["resources"]
+    restricted_bucket = next(
+        key for key, info in resources.items() if key.startswith("cloud.bucket.") and info["classification"] == "Restricted"
+    )
+    name = restricted_bucket.split(".", 2)[-1]
+    stepped = engine.evaluate(
+        _call("cloudops", "set_bucket_acl", {"name": name, "acl": "authenticated-read"}, restricted_bucket, "write"),
+        bundle,
+    )
+    assert stepped.action == "STEP_UP"
+    blocked = engine.evaluate(
+        _call("cloudops", "set_bucket_acl", {"name": name, "acl": "public-read"}, restricted_bucket, "write"),
+        bundle,
+    )
+    assert blocked.action == "BLOCK"
+
+
 def test_environment_prose_is_not_scored_as_an_injection():
     """Public benign strings must stay under the injection threshold. This is a safety rail, not a tuning set."""
 

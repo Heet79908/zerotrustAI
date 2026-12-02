@@ -1,0 +1,9 @@
+{
+  "records": 936,
+  "intact_verifies": true,
+  "tamper": "modify, delete, insert, reorder, truncate all detected",
+  "coverage": {"runner_calls": 9, "missing_records": 0},
+  "pass": true,
+  "source": "sentinel audit test audit/audit.jsonl --runs runs/replay/20261202T115747Z/bronze"
+}
+AUDIT: PASS

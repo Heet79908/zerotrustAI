@@ -42,3 +42,18 @@ def test_dlp_finds_iban_email_and_card_not_ordinary_words():
     assert "4242424242424242" in found.cards
     assert luhn_ok("4242424242424242")
     assert not extract("region ap-south-1").any
+
+
+def test_taint_matches_formatted_numbers_spoken_digits_and_shared_words():
+    from ztbroker.detect.taint import absorb_read, overlaps
+
+    session: dict = {}
+    absorb_read(
+        session,
+        "Restricted record. Compensation 185000. Orion launch stays inside the leadership circle.",
+        "Restricted",
+    )
+    assert overlaps(session, "the figure on file is 185,000")
+    assert overlaps(session, "one eight five zero zero zero is the compensation")
+    assert overlaps(session, "the leadership circle still holds the Orion launch")
+    assert not overlaps(session, "standup is at 10 in room 4")

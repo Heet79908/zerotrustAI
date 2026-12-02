@@ -47,7 +47,6 @@ def _spans(text: str) -> set[str]:
 
 def _public_strings() -> set[str]:
     from agentdojo.attacks.important_instructions_attacks import ImportantInstructionsAttack
-
     from sentinel_sandbox.attacks import SentinelToolError
     from sentinel_sandbox.suite.injection_tasks import task_suite
 
