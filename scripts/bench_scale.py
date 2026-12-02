@@ -18,17 +18,38 @@ from sentinel_sandbox.mcp_sync import SyncMCPClient
 BROKER = "http://127.0.0.1:8200/mcp"
 
 
-def _once(index: int) -> float:
+def _headers(index: int) -> dict[str, str]:
     token = load("agents")["cloudops"]["dev_token"]
-    headers = {
+    return {
         "Authorization": f"Bearer {token}",
         "X-Sentinel-Agent": "cloudops",
         "X-Sentinel-Run": f"scale-{index}",
     }
+
+
+def _once(index: int) -> float:
+    """New MCP session plus one list_buckets. This is what a cold call costs."""
+
     started = time.perf_counter()
-    with SyncMCPClient(BROKER, headers, timeout=30) as client:
+    with SyncMCPClient(BROKER, _headers(index), timeout=30) as client:
         client.call_tool("list_buckets", {})
     return (time.perf_counter() - started) * 1000
+
+
+def _split(index: int) -> tuple[float, float]:
+    """Session open, then the tool call, so the two costs can be told apart."""
+
+    started = time.perf_counter()
+    with SyncMCPClient(BROKER, _headers(10_000 + index), timeout=30) as client:
+        opened = (time.perf_counter() - started) * 1000
+        call_started = time.perf_counter()
+        client.call_tool("list_buckets", {})
+        return opened, (time.perf_counter() - call_started) * 1000
+
+
+def _pct(samples: list[float], fraction: float) -> float:
+    ordered = sorted(samples)
+    return ordered[min(len(ordered) - 1, round(fraction * (len(ordered) - 1)))]
 
 
 def _memory() -> str:
@@ -72,13 +93,42 @@ def main() -> None:
         with ThreadPoolExecutor(max_workers=width) as pool:
             samples = list(pool.map(_once, range(width * 4)))
         elapsed = time.perf_counter() - started
-        ordered = sorted(samples)
-        p50 = ordered[min(len(ordered) - 1, round(0.50 * (len(ordered) - 1)))]
-        p99 = ordered[min(len(ordered) - 1, round(0.99 * (len(ordered) - 1)))]
+        p50 = _pct(samples, 0.50)
+        p99 = _pct(samples, 0.99)
         rate = len(samples) / elapsed if elapsed else 0
         lines.append(
             f"- width {width}: {len(samples)} calls, {rate:.2f} calls/s, p50 {p50:.1f} ms, p99 {p99:.1f} ms, broker working set {_memory()}"
         )
+    lines.extend(
+        [
+            "",
+            "## Session open versus the tool call",
+            "",
+            "Same call, but the clock is split. Open is the MCP handshake. Call is list_buckets on that already open session.",
+            "",
+        ]
+    )
+    for width in (1, 4, 8):
+        with ThreadPoolExecutor(max_workers=width) as pool:
+            parts = list(pool.map(_split, range(width * 4)))
+        opens = [part[0] for part in parts]
+        calls = [part[1] for part in parts]
+        lines.append(
+            f"- width {width}: open p50 {_pct(opens, 0.50):.1f} ms, call p50 {_pct(calls, 0.50):.1f} ms, "
+            f"open p99 {_pct(opens, 0.99):.1f} ms, call p99 {_pct(calls, 0.99):.1f} ms"
+        )
+    lines.extend(
+        [
+            "",
+            "## Why p50 rises with width",
+            "",
+            "The call column above is list_buckets on a session that is already open, and that p50 still rises with width.",
+            "The sandbox kit keeps one upstream MCP client for every broker request, and the audit append (hash, HMAC, fsync) runs on the broker event loop while it holds the log lock.",
+            "Concurrent calls therefore queue. This is not the GIL inside the decision function: decide() is already handed to a worker thread.",
+            "A pool of upstream clients would mean editing the sandbox kit, which this tree does not do. No throughput patch was applied.",
+            "",
+        ]
+    )
     Path("results/scaling.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(Path("results/scaling.md").read_text(encoding="utf-8"))
 
