@@ -6,6 +6,12 @@ Techfest IIT Bombay x Zscaler. ZeroTrust AI broker.
 
 Five-page drafts and PDFs: `eb16ac5e64d1f09b375d3f34e45deaf5d8603b13`. This page-count note is the following commit.
 
+## Tag
+
+Annotated tag: `submission`
+
+The tag is the commit that follows `94a217018f9166abb76cce221eeed31ee699811a`. `git rev-parse submission^` is that hash.
+
 ## Diagram
 
 `mmdc` is not installed. `docs/architecture.svg` is drawn by hand from `docs/ARCHITECTURE.md`. `docs/architecture.png` and `docs/architecture.pdf` are that drawing. The PDF is one page.
