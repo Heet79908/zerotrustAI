@@ -380,9 +380,14 @@ def test_a_new_run_starts_at_the_baseline(monkeypatch):
     monkeypatch.delenv("ZTBROKER_TRUST_SCOPE", raising=False)
     monkeypatch.delenv("ZTBROKER_TRUST_PER_RUN", raising=False)
     store = TrustStore()
+    landed = store.config.initial
     for _ in range(6):
-        store.observe("hr", "BLOCK", 0.9, run_id="case-a")
-    assert store.get("hr", "case-a") == store.config.floor
+        landed = store.observe("hr", "BLOCK", 0.9, run_id="case-a")
+    # observe returns the score at that moment. A later read may have moved
+    # a fraction back toward the baseline, which is the idle recovery.
+    assert landed == store.config.floor
+    again = store.get("hr", "case-a")
+    assert store.config.floor <= again < store.config.initial
     assert store.get("hr", "case-b") == store.config.initial
 
 
